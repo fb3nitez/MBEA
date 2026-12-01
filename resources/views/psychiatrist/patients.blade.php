@@ -30,7 +30,7 @@
           </tr>
         </thead>
         <tbody id="patients-tbody">
-          <!-- Filled by JS -->
+          <x-skeleton type="table" :rows="5" :columns="6" />
         </tbody>
       </table>
     </div>

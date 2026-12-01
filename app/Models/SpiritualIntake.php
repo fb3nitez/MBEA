@@ -40,6 +40,7 @@ class SpiritualIntake extends Model
         'church_involvement_no_church_involvement' => 'boolean',
         'church_involvement_needed_in_ministry_service' => 'boolean',
         'church_involvement_no_church_involvement_further' => 'boolean',
+        'church_involvement_other' => 'boolean',
         'new_age_horoscopes' => 'boolean',
         'new_age_dungeons_dragons' => 'boolean',
         'new_age_energy_healing' => 'boolean',

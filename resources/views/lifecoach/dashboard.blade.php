@@ -73,7 +73,7 @@
               <span class="card-title">My Patients</span>
               <a href="{{ route('lifecoach.patients') }}" class="btn-ghost dashboard-action">View All</a>
             </div>
-            <div class="dash-patient-list" id="dash-patient-list"></div>
+            <div class="dash-patient-list" id="dash-patient-list"><x-skeleton type="list" :rows="3" /></div>
           </div>
 
           <div class="card">
@@ -81,7 +81,7 @@
               <span class="card-title">Updates and pending <span class="lc-update-count" id="update-count" aria-live="polite">{{ ($updates['unread_count'] ?? 0) + ($updates['pending_tasks'] ?? 0) }}</span></span>
               <button type="button" class="btn-ghost dashboard-action" id="open-updates-btn">View All</button>
             </div>
-            <div class="dash-task-list" id="dash-task-list"></div>
+            <div class="dash-task-list" id="dash-task-list"><x-skeleton type="list" :rows="3" /></div>
           </div>
         </div>
 
@@ -92,7 +92,7 @@
               <i data-feather="plus"></i> Add
             </button>
           </div>
-          <div class="schedule-list" id="schedule-list"></div>
+          <div class="schedule-list" id="schedule-list"><x-skeleton type="list" :rows="2" /></div>
         </div>
 
       </div>

@@ -3552,8 +3552,8 @@ button.journal-calendar-day:focus-visible { position: relative; z-index: 1; outl
 .journal-review-goal-meta { margin: 6px 0 10px; }
 .journal-review-goal-meta strong { color: #3c7345; font-size: 11px; }
 .journal-review-goal-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
-.journal-weekday { display: grid; justify-items: center; gap: 5px; color: #687568; cursor: pointer; font-size: 9px; font-weight: 700; }
-.journal-weekday > input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+.journal-weekday { position: relative; display: grid; justify-items: center; gap: 5px; color: #687568; cursor: pointer; font-size: 9px; font-weight: 700; }
+.journal-weekday > input { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 .journal-weekday-box { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #dfe7df; border-radius: 10px; background: #f9fbf9; color: transparent; transition: border-color .15s, background .15s, color .15s, transform .15s; }
 .journal-weekday-box svg { width: 15px; height: 15px; stroke-width: 2.5; }
 .journal-weekday:hover .journal-weekday-box { transform: translateY(-1px); border-color: #b9d8bd; }

@@ -307,6 +307,8 @@ clinicalImageInput.addEventListener("change", async () => {
     if (!file) return;
 
     uploadClinicalImageBtn.disabled = true;
+    uploadClinicalImageBtn.classList.add("mbea-action-loading");
+    uploadClinicalImageBtn.setAttribute("aria-busy", "true");
     try {
         await uploadClinicalImage(file);
     } catch (error) {
@@ -314,6 +316,8 @@ clinicalImageInput.addEventListener("change", async () => {
     } finally {
         clinicalImageInput.value = "";
         uploadClinicalImageBtn.disabled = false;
+        uploadClinicalImageBtn.classList.remove("mbea-action-loading");
+        uploadClinicalImageBtn.removeAttribute("aria-busy");
     }
 });
 window.displayAsHTML = displayAsHTML;

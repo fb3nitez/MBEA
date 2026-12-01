@@ -11,7 +11,7 @@ export default defineConfig({
                 'resources/css/clinical-notes.css',
                 'resources/js/app.js',
                 'resources/js/intake-form.js',
-                'resources/js/clinical-notes.js',
+                'resources/js/clinical-notes-loader.js',
             ],
             refresh: true,
             fonts: [

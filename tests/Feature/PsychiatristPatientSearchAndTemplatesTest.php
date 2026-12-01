@@ -40,8 +40,15 @@ it('seeds default clinical templates and supports create/update/delete', functio
 
     $service = app(PatientService::class);
     $templates = $service->getClinicalTemplates();
+    $rxTemplates = $templates->where('type', 'rx');
 
-    expect($templates->where('type', 'rx')->count())->toBeGreaterThan(0)
+    expect($rxTemplates->count())->toBeGreaterThan(0)
+        ->and($rxTemplates->every(fn ($template) => ! empty($template['meds'])))->toBeTrue()
+        ->and($rxTemplates->pluck('name')->all())->toContain(
+            'GAD — Sertraline + PRN Clonazepam',
+            'Schizophrenia — Risperidone Starter',
+            'Bipolar — Mood Stabilizer',
+        )
         ->and($templates->where('type', 'dx')->count())->toBeGreaterThan(0);
 
     $created = $service->createClinicalTemplate([
@@ -93,6 +100,37 @@ it('normalizes legacy comma and pipe separated clinical template items', functio
             'qty' => '30',
         ])
         ->and($dx->fresh()->payload['tests'])->toBe(['CBC', 'TSH', 'CMP']);
+});
+
+it('repairs previously split medication frequency rows without changing valid medication rows', function () {
+    $corrupted = ClinicalTemplate::create([
+        'type' => 'rx',
+        'name' => 'Previously split frequency template',
+        'payload' => [
+            'meds' => [
+                ['name' => 'Sertraline', 'dose' => '50mg', 'freq' => ['Morning'], 'qty' => ''],
+                ['name' => 'Evening', 'dose' => '30', 'freq' => [], 'qty' => ''],
+                ['name' => 'Hydroxyzine', 'dose' => '25mg', 'freq' => ['Bedtime'], 'qty' => '14'],
+            ],
+        ],
+    ]);
+
+    $migration = require database_path('migrations/2026_12_01_000001_repair_split_clinical_template_medications.php');
+    $migration->up();
+
+    expect($corrupted->fresh()->payload['meds'])->toHaveCount(2)
+        ->and($corrupted->fresh()->payload['meds'][0])->toMatchArray([
+            'name' => 'Sertraline',
+            'dose' => '50mg',
+            'freq' => ['Morning', 'Evening'],
+            'qty' => '30',
+        ])
+        ->and($corrupted->fresh()->payload['meds'][1])->toMatchArray([
+            'name' => 'Hydroxyzine',
+            'dose' => '25mg',
+            'freq' => ['Bedtime'],
+            'qty' => '14',
+        ]);
 });
 
 it('returns lifestyle patients with assessment payloads for monitoring', function () {

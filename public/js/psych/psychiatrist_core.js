@@ -244,6 +244,7 @@
     function renderMatches(matches, query) {
       currentMatches = matches;
       activeMatchIndex = -1;
+      if (window.MbeaLoading) window.MbeaLoading.clearRegion(dropdownEl);
       dropdownEl.innerHTML = '';
       if (!matches.length) {
         if (query) {
@@ -300,6 +301,9 @@
         renderMatches(PATIENT_SUGGESTIONS.slice(0, 12), '');
         return;
       }
+
+      if (window.MbeaLoading) window.MbeaLoading.showRegion(dropdownEl, 'list', 2);
+      show(dropdownEl);
 
       searchPatientsApi(q).then(function (matches) {
         if (seq !== requestSeq) return;

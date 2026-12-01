@@ -67,7 +67,7 @@ return new class extends Migration
     private function normalizeMedications(mixed $medications): array
     {
         if (is_string($medications)) {
-            $medications = preg_split('/\r\n|\r|\n|,\s*(?=[^|,\r\n]+(?:\|[^|\r\n]*){3})/', $medications) ?: [];
+            $medications = $this->splitMedicationRecords($medications);
         }
 
         if (! is_array($medications)) {
@@ -77,7 +77,7 @@ return new class extends Migration
         $normalized = [];
         foreach ($medications as $medication) {
             if (is_string($medication)) {
-                $records = preg_split('/,\s*(?=[^|,\r\n]+(?:\|[^|\r\n]*){3})/', $medication) ?: [];
+                $records = $this->splitMedicationRecords($medication);
                 foreach ($records as $record) {
                     $parts = array_map('trim', explode('|', $record));
                     $record = [
@@ -115,5 +115,44 @@ return new class extends Migration
         }
 
         return $normalized;
+    }
+
+    /**
+     * Legacy records use four pipe-separated fields. A comma in the frequency
+     * field is ordinary data; a comma after the third pipe starts the next row.
+     */
+    private function splitMedicationRecords(string $medications): array
+    {
+        $records = [];
+
+        foreach (preg_split('/\r\n|\r|\n/', $medications) ?: [] as $line) {
+            $record = '';
+            $pipeCount = 0;
+            $length = strlen($line);
+
+            for ($index = 0; $index < $length; $index++) {
+                $character = $line[$index];
+
+                if ($character === ',' && $pipeCount >= 3) {
+                    if (trim($record) !== '') {
+                        $records[] = trim($record);
+                    }
+                    $record = '';
+                    $pipeCount = 0;
+                    continue;
+                }
+
+                $record .= $character;
+                if ($character === '|') {
+                    $pipeCount++;
+                }
+            }
+
+            if (trim($record) !== '') {
+                $records[] = trim($record);
+            }
+        }
+
+        return $records;
     }
 };

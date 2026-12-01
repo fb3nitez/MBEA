@@ -92,6 +92,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var btn = document.getElementById('save-note-btn');
     btn.disabled = true;
+    btn.classList.add('mbea-action-loading');
+    btn.setAttribute('aria-busy', 'true');
     lcApi(lcRoute('notesStore'), {
       method: 'POST',
       body: JSON.stringify({
@@ -110,6 +112,8 @@ document.addEventListener('DOMContentLoaded', function () {
       lcToast(err.message || 'Could not save note.');
     }).finally(function () {
       btn.disabled = false;
+      btn.classList.remove('mbea-action-loading');
+      btn.removeAttribute('aria-busy');
     });
   });
 

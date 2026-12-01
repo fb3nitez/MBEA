@@ -318,6 +318,13 @@ function createMedRow(prefill, templateId) {
     return row;
 }
 
+function ensureRxMedicationEntryRow() {
+    if (rxMedsList && !rxMedsList.querySelector(".rx-med-row")) {
+        rxMedsList.appendChild(createMedRow());
+        ri();
+    }
+}
+
 function validateMedicationRow(row) {
     var qty = row.querySelector(".med-qty-input");
     var valid = true;
@@ -464,7 +471,6 @@ function normalizeTemplate(t) {
         tests: t.tests || payload.tests || [],
         lifestyle: t.lifestyle || payload.lifestyle || [],
         favorite: !!t.favorite,
-        lastUsedAt: t.last_used_at || t.lastUsedAt || null,
         usageCount: Number(t.usage_count || t.usageCount || 0),
         payload: payload,
     };
@@ -698,10 +704,12 @@ function removeTemplateContribution(t) {
         qsa('.rx-med-row[data-template-id="' + id + '"]:not([data-template-edited="true"])').forEach(function (row) { row.remove(); });
         qsa('.lx-item-row[data-template-id="' + id + '"]:not([data-template-edited="true"])').forEach(function (row) { row.remove(); });
         APPLIED_TEMPLATE_IDS.rx[id] = false;
+        ensureRxMedicationEntryRow();
         updateRxPreview();
     } else {
         qsa('.dx-cb[data-template-id="' + id + '"]:not([data-template-edited="true"])').forEach(function (cb) { cb.checked = false; cb.removeAttribute('data-template-id'); });
         APPLIED_TEMPLATE_IDS.dx[id] = false;
+        updateDxCategoryIndicators();
         updateDxSelectedCount();
         updateDxPreview();
     }
@@ -719,7 +727,23 @@ function buildTemplateLibrary(type) {
     var status = document.getElementById(type + '-template-status');
     var activeCount = Object.keys(APPLIED_TEMPLATE_IDS[type]).filter(function (id) { return APPLIED_TEMPLATE_IDS[type][id]; }).length;
     if (status) status.innerHTML = activeCount ? '<span class="template-active-chip">' + activeCount + ' active</span><button type="button" class="template-clear-active">Clear all</button>' : '';
-    if (status) { var clear = status.querySelector('.template-clear-active'); if (clear) clear.addEventListener('click', function () { APPLIED_TEMPLATE_IDS[type] = {}; if (type === 'rx') { qsa('.rx-med-row[data-template-id], .lx-item-row[data-template-id]').forEach(function (row) { row.remove(); }); updateRxPreview(); } else { qsa('.dx-cb[data-template-id]').forEach(function (cb) { cb.checked = false; cb.removeAttribute('data-template-id'); }); updateDxSelectedCount(); updateDxPreview(); } buildTemplateLibraries(); }); }
+    if (status) {
+        var clear = status.querySelector('.template-clear-active');
+        if (clear) clear.addEventListener('click', function () {
+            APPLIED_TEMPLATE_IDS[type] = {};
+            if (type === 'rx') {
+                qsa('.rx-med-row[data-template-id], .lx-item-row[data-template-id]').forEach(function (row) { row.remove(); });
+                ensureRxMedicationEntryRow();
+                updateRxPreview();
+            } else {
+                qsa('.dx-cb[data-template-id]').forEach(function (cb) { cb.checked = false; cb.removeAttribute('data-template-id'); });
+                updateDxCategoryIndicators();
+                updateDxSelectedCount();
+                updateDxPreview();
+            }
+            buildTemplateLibraries();
+        });
+    }
     if (filters) {
         filters.innerHTML = ["All"].concat(templateCategories(type)).map(function (category) {
             var active = TEMPLATE_LIBRARY_STATE[type].category === category;
@@ -747,10 +771,7 @@ function buildTemplateLibrary(type) {
         list.appendChild(group);
     }
     var favorites = templates.filter(function (t) { return t.favorite || isTemplateFavorite(t.type, t.id); });
-    var recent = templates.filter(function (t) { return t.lastUsedAt; }).sort(function (a,b) { return String(b.lastUsedAt).localeCompare(String(a.lastUsedAt)); }).slice(0, 5);
-    var seen = {};
-    section('Favorites', favorites); favorites.forEach(function (t) { seen[t.id] = true; });
-    section('Recently used', recent.filter(function (t) { return !seen[t.id]; })); recent.forEach(function (t) { seen[t.id] = true; });
+    section('Favorites', favorites);
     section('All templates', templates);
     ri();
 }
@@ -779,6 +800,7 @@ function applyRxTemplate(t) {
         if (!replace && meds.some(function (existing) { return existing.name === m.name && existing.dose === m.dose; })) return;
         rxMedsList.appendChild(createMedRow(m, t.id));
     });
+    ensureRxMedicationEntryRow();
     if (rxDiagInput && (replace || !rxDiagInput.value.trim())) rxDiagInput.value = t.diag || "";
     if (lxItemsList) {
         if (replace) lxItemsList.innerHTML = "";
@@ -795,11 +817,12 @@ function applyRxTemplate(t) {
 function applyDxTemplate(t) {
     t = normalizeTemplate(t);
     var replace = arguments[1] !== "merge";
-    if (replace) qsa(".dx-cb").forEach(function (cb) { cb.checked = false; });
+    if (replace) qsa(".dx-cb").forEach(function (cb) { cb.checked = false; cb.removeAttribute("data-template-id"); });
     (t.tests || []).forEach(function (test) {
         var cb = qs('.dx-cb[data-test="' + test + '"]');
         if (cb) { cb.checked = true; cb.setAttribute('data-template-id', t.id); }
     });
+    updateDxCategoryIndicators();
     updateDxSelectedCount();
     updateDxPreview();
     showToast('Template "' + t.name + '" applied.');
@@ -1335,6 +1358,13 @@ function showPrintPreview(title, docHtml) {
 function printPreviewFrame() {
     var frame = document.getElementById("rx-print-frame");
     if (!frame || !frame.contentWindow) return;
+    var frameDocument = frame.contentDocument;
+    if (frameDocument && frameDocument.head && !frameDocument.getElementById("mbea-print-page-margins")) {
+        var printMargins = frameDocument.createElement("style");
+        printMargins.id = "mbea-print-page-margins";
+        printMargins.textContent = "@page{margin:0!important;}@media print{html,body{margin:0!important;}body{padding:.5in!important;box-sizing:border-box!important;}}";
+        frameDocument.head.appendChild(printMargins);
+    }
     frame.contentWindow.focus();
     frame.contentWindow.print();
 }
@@ -1347,8 +1377,8 @@ function printPreviewFrame() {
 function rxPadStyles() {
     return (
         "<style>" +
-        "@page{size:letter portrait;margin:0.5in;}" +
-        "body{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:13px;margin:0;}" +
+        "@page{size:letter portrait;margin:0;}" +
+        "body{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:13px;margin:0;padding:0.5in;box-sizing:border-box;}" +
         ".pad{width:100%;padding:0;}" +
         ".head{display:flex;align-items:center;gap:12px;}" +
         ".head-logo{flex-shrink:0;}.head-main{flex:1;text-align:center;}" +
@@ -1877,8 +1907,8 @@ function buildDxPrintDocument() {
         : "";
     return (
         "<html><head><title>MB.EA Diagnostic Request</title>" +
-        "<style>@page{size:letter portrait;margin:0.5in;}" +
-        "*{box-sizing:border-box;}html,body{margin:0;}body{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:13px;}" +
+        "<style>@page{size:letter portrait;margin:0;}" +
+        "*{box-sizing:border-box;}html,body{margin:0;}body{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:13px;padding:0.5in;}" +
         ".pad{width:100%;padding:0;}" +
         ".head{display:flex;align-items:center;gap:12px;}.head-logo{flex-shrink:0;}.head-main{flex:1;text-align:center;}" +
         ".doc-name{font-size:19px;font-weight:900;text-transform:uppercase;}.doc-role{font-size:13px;font-weight:700;margin-top:2px;}" +
@@ -2090,15 +2120,7 @@ function lifestyleTemplateItems() {
     var favorites = templates.filter(function (template) {
         return template.favorite || isTemplateFavorite("rx", template.id);
     });
-    var recent = templates
-        .filter(function (template) { return template.lastUsedAt; })
-        .sort(function (a, b) { return String(b.lastUsedAt).localeCompare(String(a.lastUsedAt)); })
-        .slice(0, 5);
-    var seen = {};
     section("Favorites", favorites);
-    favorites.forEach(function (template) { seen[template.id] = true; });
-    section("Recently used", recent.filter(function (template) { return !seen[template.id]; }));
-    recent.forEach(function (template) { seen[template.id] = true; });
     section("All lifestyle templates", templates);
     ri();
 }

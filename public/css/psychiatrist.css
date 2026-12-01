@@ -8897,6 +8897,34 @@ a.psych-page-btn:hover {
     background:#fff1f2;
     color:var(--red-600);
 }
+.pm-loading-skeleton {
+    position:absolute;
+    inset:0;
+    z-index:20;
+    align-content:start;
+    padding:20px;
+    background:var(--white, #fff);
+}
+#patient-detail-modal .modal-body {
+    position:relative;
+}
+#patient-detail-modal .pm-loading-skeleton .mb-skeleton-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#patient-detail-modal[data-loading="true"] #pm-tabs {
+    pointer-events:none;
+    opacity:.55;
+}
+.assessment-loading-skeleton {
+    position:absolute;
+    inset:0;
+    z-index:20;
+    padding:20px;
+    background:var(--white, #fff);
+}
+#assessment-detail-view {
+    position:relative;
+}
 .prescription-reset-modal-icon svg {
     width:16px;
     height:16px;
@@ -9135,5 +9163,34 @@ a.psych-page-btn:hover {
     #prescription-reset-modal.is-closing,
     #prescription-reset-modal.is-closing .modal-box {
         animation-duration:.01ms;
+    }
+}
+
+/* Fade between psychiatrist pages during same-origin navigation. */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root) {
+    animation: psychiatrist-page-fade-out 160ms ease-in both;
+}
+
+::view-transition-new(root) {
+    animation: psychiatrist-page-fade-in 200ms ease-out both;
+}
+
+@keyframes psychiatrist-page-fade-out {
+    to { opacity: 0; }
+}
+
+@keyframes psychiatrist-page-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: .01ms !important;
     }
 }

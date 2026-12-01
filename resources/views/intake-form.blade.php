@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Patient Intake Form</title>
+    <link rel="stylesheet" href="{{ asset('css/loading-skeletons.css') }}?v={{ filemtime(public_path('css/loading-skeletons.css')) }}" />
     @vite(['resources/css/app.css', 'resources/js/intake-form.js'])
     <link rel="icon" type="image/png" href="{{ asset('assets/mbea_logo.png') }}" />
 </head>

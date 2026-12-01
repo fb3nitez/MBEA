@@ -26,11 +26,15 @@ class AuthController extends Controller
             if ($user->hasRole('lifecoach')) {
                 return redirect()->route('lifecoach.dashboard');
             }
+
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
         }
 
         return back()->withErrors([
             'email' => 'Invalid credentials.',
-        ]);
+        ])->withInput($request->only('email', 'selected_role'));
     }
 
     public function logout(Request $request)

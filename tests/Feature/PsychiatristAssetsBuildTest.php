@@ -66,7 +66,15 @@ test('prescription module contains modal print functions', function () {
     expect($source)->toContain('function showPrintPreview(');
     expect($source)->toContain('window.printRx');
     expect($source)->toContain('window.printDx');
+    expect($source)
+        ->toContain('mbea-print-page-margins')
+        ->toContain('@page{margin:0!important;}')
+        ->toContain('Print Preview \\u2014 Diagnostic Request')
+        ->toContain('Print Preview - Lifestyle Intervention');
     expect($source)->not->toMatch('/window\\.open\\s*\\(/');
+
+    $exerciseNutrition = file_get_contents(public_path('js/psych/exercise_nutrition_prescriptions.js'));
+    expect($exerciseNutrition)->toContain('showPrintPreview(title, buildPrintDocument());');
 });
 
 test('exercise and nutrition prescriptions use the shared print preview flow', function () {
@@ -77,3 +85,4 @@ test('exercise and nutrition prescriptions use the shared print preview flow', f
         ->toContain('showPrintPreview(title, buildPrintDocument());')
         ->toContain('root.querySelector(".en-print-button").addEventListener("click", function () { savePrescription(true); });');
 });
+

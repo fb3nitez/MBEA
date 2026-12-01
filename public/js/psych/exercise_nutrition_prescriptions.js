@@ -716,6 +716,11 @@
 
             var busyControls = Array.prototype.slice.call(form.querySelectorAll("input,textarea,button"));
             var isNewVersion = !!selectedPrescription;
+            var activeActionButton = form.querySelector(shouldPrint ? ".en-print-button" : ".en-save-button");
+            if (activeActionButton) {
+                activeActionButton.classList.add("mbea-action-loading");
+                activeActionButton.setAttribute("aria-busy", "true");
+            }
             var priorDisabledStates = busyControls.map(function (control) {
                 var wasDisabled = control.disabled;
                 control.disabled = true;
@@ -751,6 +756,10 @@
                 busyControls.forEach(function (control, index) {
                     control.disabled = priorDisabledStates[index];
                 });
+                if (activeActionButton) {
+                    activeActionButton.classList.remove("mbea-action-loading");
+                    activeActionButton.removeAttribute("aria-busy");
+                }
             });
         }
 

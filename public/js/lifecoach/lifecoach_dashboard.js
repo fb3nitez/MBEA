@@ -90,12 +90,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function markUpdateRead(id) { return lcApi((LC_ROUTES.updatesRead || '').replace('__ID__', id), { method: 'PUT' }).then(function () { refreshUpdates(); }); }
   function refreshUpdates(type, append) { var offset = append ? (updates.offset || 0) : 0; return lcApi((LC_ROUTES.updates || '') + '?offset=' + offset + (type ? '&type=' + encodeURIComponent(type) : '')).then(function (data) { updates = Object.assign({}, data, { offset: offset + (data.items || []).length }); LC_DATA.UPDATES = updates; renderUpdatesCard(); renderUpdatesPanel(data.items || [], append); }); }
-  function renderUpdatesPanel(items, append) { var list = document.getElementById('updates-list'); if (!list) return; if (!append) list.innerHTML = ''; if (!items.length && !append) list.innerHTML = '<div class="lc-updates-empty">You\'re all caught up.</div>'; (items || []).forEach(function (item) { var row = document.createElement('div'); row.className = 'lc-panel-update ' + (item.read ? '' : 'is-unread'); row.innerHTML = '<i data-feather="' + lcEscape(item.icon || 'bell') + '"></i><div><strong>' + lcEscape(item.title) + '</strong><small>' + lcEscape(item.body || '') + '</small></div><button class="lc-update-open" type="button">Open</button><button class="lc-update-read" aria-label="Mark update as read"><i data-feather="check"></i></button>'; row.querySelector('.lc-update-open').addEventListener('click', function (e) { e.stopPropagation(); openUpdate(item); }); row.querySelector('.lc-update-read').addEventListener('click', function (e) { e.stopPropagation(); markUpdateRead(item.id); }); row.addEventListener('click', function () { openUpdate(item); }); list.appendChild(row); }); lcRi(); }
+  function renderUpdatesPanel(items, append) { var list = document.getElementById('updates-list'); if (!list) return; if (!append) { if (window.MbeaLoading) window.MbeaLoading.clearRegion(list); list.innerHTML = ''; } if (!items.length && !append) list.innerHTML = '<div class="lc-updates-empty">You\'re all caught up.</div>'; (items || []).forEach(function (item) { var row = document.createElement('div'); row.className = 'lc-panel-update ' + (item.read ? '' : 'is-unread'); row.innerHTML = '<i data-feather="' + lcEscape(item.icon || 'bell') + '"></i><div><strong>' + lcEscape(item.title) + '</strong><small>' + lcEscape(item.body || '') + '</small></div><button class="lc-update-open" type="button">Open</button><button class="lc-update-read" aria-label="Mark update as read"><i data-feather="check"></i></button>'; row.querySelector('.lc-update-open').addEventListener('click', function (e) { e.stopPropagation(); openUpdate(item); }); row.querySelector('.lc-update-read').addEventListener('click', function (e) { e.stopPropagation(); markUpdateRead(item.id); }); row.addEventListener('click', function () { openUpdate(item); }); list.appendChild(row); }); lcRi(); }
   var panel = document.getElementById('updates-panel');
-  function openUpdates() { panel.classList.add('is-open'); panel.setAttribute('aria-hidden', 'false'); refreshUpdates().then(function () { renderUpdatesPanel(updates.items || [], false); }); document.getElementById('close-updates-btn').focus(); }
+  function openUpdates() { panel.classList.add('is-open'); panel.setAttribute('aria-hidden', 'false'); var list = document.getElementById('updates-list'); if (window.MbeaLoading) window.MbeaLoading.showRegion(list, 'list', 4); refreshUpdates().catch(function () { if (window.MbeaLoading) window.MbeaLoading.clearRegion(list); if (list) list.textContent = 'Unable to load updates. Please try again.'; lcToast('Unable to load updates.'); }); document.getElementById('close-updates-btn').focus(); }
   function closeUpdates() { panel.classList.remove('is-open'); panel.setAttribute('aria-hidden', 'true'); document.getElementById('open-updates-btn').focus(); }
   document.getElementById('open-updates-btn')?.addEventListener('click', openUpdates); document.getElementById('close-updates-btn')?.addEventListener('click', closeUpdates); document.getElementById('updates-backdrop')?.addEventListener('click', closeUpdates); document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('is-open')) closeUpdates(); });
-  document.querySelectorAll('[data-update-filter]').forEach(function (button) { button.addEventListener('click', function () { document.querySelectorAll('[data-update-filter]').forEach(function (b) { b.classList.remove('active'); }); button.classList.add('active'); refreshUpdates(button.dataset.updateFilter).then(function () { renderUpdatesPanel(updates.items || [], false); }); }); });
+  document.querySelectorAll('[data-update-filter]').forEach(function (button) { button.addEventListener('click', function () { document.querySelectorAll('[data-update-filter]').forEach(function (b) { b.classList.remove('active'); }); button.classList.add('active'); var list = document.getElementById('updates-list'); if (window.MbeaLoading) window.MbeaLoading.showRegion(list, 'list', 4); refreshUpdates(button.dataset.updateFilter).catch(function () { if (window.MbeaLoading) window.MbeaLoading.clearRegion(list); if (list) list.textContent = 'Unable to load updates. Please try again.'; lcToast('Unable to load updates.'); }); }); });
   document.getElementById('mark-all-updates-btn')?.addEventListener('click', function () { lcApi(LC_ROUTES.updatesReadAll, { method: 'PUT' }).then(refreshUpdates); }); document.getElementById('load-more-updates')?.addEventListener('click', function () { refreshUpdates(null, true); });
 
   function buildSchedule() {
@@ -148,6 +148,8 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!date) { lcToast('Please select a date.'); return; }
 
       saveSchedBtn.disabled = true;
+      saveSchedBtn.classList.add('mbea-action-loading');
+      saveSchedBtn.setAttribute('aria-busy', 'true');
       lcApi(lcRoute('schedulesStore'), {
         method: 'POST',
         body: JSON.stringify({
@@ -167,6 +169,8 @@ document.addEventListener('DOMContentLoaded', function () {
         lcToast(err.message || 'Could not schedule.');
       }).finally(function () {
         saveSchedBtn.disabled = false;
+        saveSchedBtn.classList.remove('mbea-action-loading');
+        saveSchedBtn.removeAttribute('aria-busy');
       });
     });
   }

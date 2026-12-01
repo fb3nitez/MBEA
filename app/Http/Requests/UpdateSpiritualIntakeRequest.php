@@ -10,6 +10,7 @@ class UpdateSpiritualIntakeRequest extends FormRequest
         'religious_background_childhood_other_text',
         'religious_background_adolescent_other_text',
         'religious_background_current_other_text',
+        'church_involvement_other_text',
         'new_age_other_text',
         'additional_spiritual_issues_other_text',
         'spiritual_explain_hypnosis',

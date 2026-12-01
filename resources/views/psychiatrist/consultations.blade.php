@@ -27,7 +27,7 @@
           </tr>
         </thead>
         <tbody id="consults-tbody">
-          <!-- Filled by JS -->
+          <x-skeleton type="table" :rows="5" :columns="7" />
         </tbody>
       </table>
     </div>

@@ -58,6 +58,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!cb) return;
     var id = cb.getAttribute('data-task-id');
     var done = cb.checked;
+    cb.disabled = true;
+    cb.closest('.task-full-row').setAttribute('aria-busy', 'true');
     lcApi(lcRoute('tasksToggle', id), {
       method: 'PUT',
       body: JSON.stringify({ done: done }),
@@ -70,6 +72,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }).catch(function (err) {
       cb.checked = !done;
       lcToast(err.message || 'Could not update task.');
+    }).finally(function () {
+      cb.disabled = false;
+      var row = cb.closest('.task-full-row');
+      if (row) row.removeAttribute('aria-busy');
     });
   });
 
@@ -102,6 +108,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var btn = document.getElementById('save-task-btn');
     btn.disabled = true;
+    btn.classList.add('mbea-action-loading');
+    btn.setAttribute('aria-busy', 'true');
     lcApi(lcRoute('tasksStore'), {
       method: 'POST',
       body: JSON.stringify({
@@ -121,6 +129,8 @@ document.addEventListener('DOMContentLoaded', function () {
       lcToast(err.message || 'Could not add task.');
     }).finally(function () {
       btn.disabled = false;
+      btn.classList.remove('mbea-action-loading');
+      btn.removeAttribute('aria-busy');
     });
   });
 

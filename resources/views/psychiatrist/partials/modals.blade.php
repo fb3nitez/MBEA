@@ -124,6 +124,10 @@ $lifeCoaches = collect();
     </div>
 
     <div class="modal-body" style="max-height:65vh;overflow-y:auto;">
+      <div class="pm-loading-skeleton hidden" id="pm-loading-skeleton" role="status" aria-label="Loading patient details">
+        <span class="sr-only">Loading patient details</span>
+        <x-skeleton type="cards" :rows="4" />
+      </div>
 
       <!-- Overview -->
       <div class="pm-tab-panel active" data-pm-panel="overview">
@@ -641,7 +645,7 @@ $lifeCoaches = collect();
         'church_involvement_involved_ministry_service' => 'Involved in ministry/service',
         'church_involvement_no_church_involvement' => 'No church involvement',
         'church_involvement_needed_in_ministry_service' => 'Needed in ministry/service',
-        'church_involvement_no_church_involvement_further' => 'No church involvement (further)',
+        'church_involvement_other' => 'Other',
         ],
         'Occult & New Age Practices' => [
         'new_age_horoscopes' => 'Horoscopes',
@@ -711,7 +715,7 @@ $lifeCoaches = collect();
             @foreach ($fields as $key => $label)
             <label class="check-item spiritual-check-item">
               <input type="checkbox" class="si-check" data-field="{{ $key }}"
-                @if (in_array($key, [ 'religious_background_childhood_other' , 'religious_background_adolescent_other' , 'religious_background_current_other' , 'new_age_other' , 'additional_spiritual_issues_other' ,
+                @if (in_array($key, [ 'religious_background_childhood_other' , 'religious_background_adolescent_other' , 'religious_background_current_other' , 'church_involvement_other' , 'new_age_other' , 'additional_spiritual_issues_other' ,
                 ], true)) data-expands="si-{{ $key }}-expand" @endif /> {{ $label }}
             </label>
             @endforeach
@@ -721,6 +725,7 @@ $lifeCoaches = collect();
             'religious_background_childhood_other' => 'Please specify childhood religious background',
             'religious_background_adolescent_other' => 'Please specify adolescent religious background',
             'religious_background_current_other' => 'Please specify current religious background',
+            'church_involvement_other' => 'Please specify other church involvement',
             'new_age_other' => 'Please specify other occult or New Age practice',
             'additional_spiritual_issues_other' => 'Please specify other spiritual issue',
             ] as $otherKey => $otherLabel)

@@ -6,8 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token() }}" />
   <title>MB.EA — Staff Portal</title>
-  <link rel="stylesheet" href="{{ asset('css/staff_login.css') }}" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.js"></script>
+  <link rel="stylesheet" href="{{ asset('css/loading-skeletons.css') }}?v={{ filemtime(public_path('css/loading-skeletons.css')) }}" />
+  <link rel="stylesheet" href="{{ asset('css/staff_login.css') }}?v={{ filemtime(public_path('css/staff_login.css')) }}" />
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.js"></script>
   <link rel="icon" type="image/png" href="{{ asset('assets/mbea_logo.png') }}" />
 </head>
 
@@ -113,11 +114,11 @@
         <!-- Login Form -->
         <form action="{{ route('auth.login') }}" method="post" id="login-form" class="login-form" novalidate>
           @csrf
-          <input type="hidden" id="selected-role" name="selected_role" value="Psychiatrist" />
+          <input type="hidden" id="selected-role" name="selected_role" value="{{ old('selected_role', 'Psychiatrist') }}" />
 
           <!-- Email — floating label style -->
           <div class="fl-group">
-            <input type="email" id="email" name="email" class="fl-input" required autocomplete="email"
+            <input type="email" id="email" name="email" class="fl-input" value="{{ old('email') }}" required autocomplete="email"
               placeholder=" " />
             <label for="email" class="fl-label">Email Address</label>
             <span class="fl-bar"></span>
@@ -157,39 +158,6 @@
 
 
   <!-- ======================================================
-     ROLE MISMATCH MODAL
-====================================================== -->
-  <div id="mismatch-overlay" class="mismatch-overlay hidden">
-    <div class="mismatch-card">
-      <!-- Icon -->
-      <div class="mismatch-icon-wrap">
-        <div class="mismatch-icon"><i data-feather="alert-triangle"></i></div>
-      </div>
-
-      <!-- Content -->
-      <h2 class="mismatch-title">Wrong Role Selected</h2>
-      <p class="mismatch-body">
-        These credentials are for <strong id="mismatch-actual">Life Coach</strong>, not
-        <strong id="mismatch-selected">Psychiatrist</strong>. Go to the
-        <strong id="mismatch-correct-label">Life Coach</strong> dashboard?
-      </p>
-
-      <!-- Actions -->
-      <div class="mismatch-actions">
-        <button class="mismatch-btn-yes" id="mismatch-yes">
-          <i data-feather="check-circle"></i>
-          Yes, take me there
-        </button>
-        <button class="mismatch-btn-no" id="mismatch-no">
-          <i data-feather="x-circle"></i>
-          No, go back
-        </button>
-      </div>
-    </div>
-  </div>
-
-
-  <!-- ======================================================
      LOADING SCREEN
 ====================================================== -->
   <div id="loading-screen" class="loading-screen hidden">
@@ -208,19 +176,13 @@
       <p class="loading-role" id="loading-role-name">Psychiatrist</p>
     </div>
 
-    <div class="loading-progress-wrap">
-      <div class="loading-progress-track">
-        <div class="loading-progress-bar" id="loading-progress-bar"></div>
-      </div>
-    </div>
-
-    <p class="loading-check hidden" id="loading-check">
-      <i data-feather="check-circle" style="width:14px;height:14px;vertical-align:middle;margin-right:4px;"></i>
-      Preparing your dashboard...
-    </p>
   </div>
 
-  <script src="{{ asset('js/staff_login.js') }}"></script>
+  <script>
+    window.LOGIN_ERROR = @json($errors->first('email'));
+    window.LOGIN_ROLE = @json(old('selected_role', 'Psychiatrist'));
+  </script>
+  <script defer src="{{ asset('js/staff_login.js') }}?v={{ filemtime(public_path('js/staff_login.js')) }}"></script>
 </body>
 
 </html>

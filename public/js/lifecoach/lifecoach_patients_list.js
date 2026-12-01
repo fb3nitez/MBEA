@@ -383,8 +383,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function saveJournalEntry() {
     var saveButton = document.getElementById('journal-save-btn');
+    var body = document.getElementById('journal-form-fields');
     var p = PATIENTS.find(function (patient) { return String(patient.id) === String(currentPatientId); });
-    if (!p || !saveButton) return;
+    if (!p || !saveButton || !body) return;
 
     var content;
     var cadence = null;
@@ -461,7 +462,8 @@ document.addEventListener('DOMContentLoaded', function () {
       };
     }
 
-    saveButton.disabled = true;
+    if (window.MbeaLoading) window.MbeaLoading.setButton(saveButton, true, 'Saving…');
+    else saveButton.disabled = true;
     lcApi(lcRoute('journalEntriesStore', currentPatientId), {
       method: 'POST',
       body: JSON.stringify({
@@ -486,7 +488,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }).catch(function (error) {
       lcToast(error.message || 'Could not save this journal entry.');
     }).finally(function () {
-      saveButton.disabled = false;
+      if (window.MbeaLoading) window.MbeaLoading.setButton(saveButton, false);
+      else saveButton.disabled = false;
     });
   }
 
@@ -1015,7 +1018,8 @@ document.addEventListener('DOMContentLoaded', function () {
       var desc = document.getElementById('goal-desc').value.trim();
       var progress = Number(document.getElementById('goal-progress').value || 0);
 
-      saveGoalBtn.disabled = true;
+      if (window.MbeaLoading) window.MbeaLoading.setButton(saveGoalBtn, true, 'Saving…');
+      else saveGoalBtn.disabled = true;
 
       var goalId = saveGoalBtn.getAttribute('data-goal-edit-id');
       if (goalId) {
@@ -1044,7 +1048,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }).catch(function (err) {
           lcToast(err.message || 'Could not update goal.');
         }).finally(function () {
-          saveGoalBtn.disabled = false;
+          if (window.MbeaLoading) window.MbeaLoading.setButton(saveGoalBtn, false);
+          else saveGoalBtn.disabled = false;
         });
         return;
       }
@@ -1072,7 +1077,8 @@ document.addEventListener('DOMContentLoaded', function () {
       }).catch(function (err) {
         lcToast(err.message || 'Could not add goal.');
       }).finally(function () {
-        saveGoalBtn.disabled = false;
+        if (window.MbeaLoading) window.MbeaLoading.setButton(saveGoalBtn, false);
+        else saveGoalBtn.disabled = false;
       });
     });
   }
@@ -1156,7 +1162,8 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!patientId) { lcToast('Select a patient.'); return; }
       if (!text) { lcToast('Please enter a note.'); return; }
 
-      saveNoteBtn.disabled = true;
+      if (window.MbeaLoading) window.MbeaLoading.setButton(saveNoteBtn, true, 'Saving…');
+      else saveNoteBtn.disabled = true;
       lcApi(lcRoute('notesStore'), {
         method: 'POST',
         body: JSON.stringify({
@@ -1180,7 +1187,8 @@ document.addEventListener('DOMContentLoaded', function () {
       }).catch(function (err) {
         lcToast(err.message || 'Could not save note.');
       }).finally(function () {
-        saveNoteBtn.disabled = false;
+        if (window.MbeaLoading) window.MbeaLoading.setButton(saveNoteBtn, false);
+        else saveNoteBtn.disabled = false;
       });
     });
   }

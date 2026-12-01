@@ -518,7 +518,7 @@
               <span class="card-title">My Patients</span>
               <span class="patient-count-badge" id="patient-count-badge">0 patients</span>
             </div>
-            <div class="lc-patients-grid" id="lc-patients-grid"></div>
+            <div class="lc-patients-grid" id="lc-patients-grid"><x-skeleton type="cards" :rows="4" /></div>
           </div>
         </div>
 

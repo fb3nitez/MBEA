@@ -369,6 +369,8 @@ function openAssessDetail(id) {
   CURRENT_PATIENT = Object.assign({}, a.patient || {}, { id: a.patient && a.patient.id ? a.patient.id : a.id });
   hide(document.getElementById('assessment-list-view'));
   show(document.getElementById('assessment-detail-view'));
+  var loadingSkeleton = document.getElementById('assessment-loading-skeleton');
+  if (loadingSkeleton) loadingSkeleton.classList.remove('hidden');
   document.getElementById('assess-detail-name').textContent = a.name || CURRENT_PATIENT.name || 'Patient';
   document.getElementById('assess-detail-id').textContent = a.patient_id || CURRENT_PATIENT.patient_id || a.id;
   hydrateAssessmentForm({});
@@ -381,8 +383,10 @@ function openAssessDetail(id) {
     document.getElementById('assess-detail-name').textContent = CURRENT_PATIENT.name || a.name;
     document.getElementById('assess-detail-id').textContent = CURRENT_PATIENT.patient_id || a.id;
     hydrateAssessmentForm(CURRENT_ASSESSMENT);
+    if (loadingSkeleton) loadingSkeleton.classList.add('hidden');
     ri();
   }).catch(function (err) {
+    if (loadingSkeleton) loadingSkeleton.classList.add('hidden');
     showToast(err.message || 'Unable to load assessment.');
   });
   ri();
@@ -410,7 +414,7 @@ qsa('#assess-tab-bar .assess-tab-btn').forEach(function (btn) {
   });
 });
 
-function saveAssessmentSection(section) {
+function saveAssessmentSection(section, saveButton) {
   if (!CURRENT_PATIENT || !CURRENT_PATIENT.id) {
     showToast('Open a patient assessment first.');
     return;
@@ -434,6 +438,8 @@ function saveAssessmentSection(section) {
     };
   }
 
+  if (window.MbeaLoading) window.MbeaLoading.setButton(saveButton, true, 'Saving…');
+  else if (saveButton) saveButton.disabled = true;
   apiFetch((ROUTES.assessmentsStore || '').replace('__ID__', CURRENT_PATIENT.id), {
     method: 'POST',
     body: JSON.stringify(payload),
@@ -449,6 +455,9 @@ function saveAssessmentSection(section) {
     showToast(data.message || 'Assessment saved.');
   }).catch(function (err) {
     showToast(err.message || 'Unable to save assessment.');
+  }).finally(function () {
+    if (window.MbeaLoading) window.MbeaLoading.setButton(saveButton, false);
+    else if (saveButton) saveButton.disabled = false;
   });
 }
 
@@ -456,7 +465,7 @@ document.addEventListener('click', function (e) {
   var saveBtn = e.target.closest('[data-assess-save]');
   if (saveBtn && saveBtn.closest('#assessment-detail-view')) {
     e.preventDefault();
-    saveAssessmentSection(saveBtn.getAttribute('data-assess-save'));
+    saveAssessmentSection(saveBtn.getAttribute('data-assess-save'), saveBtn);
   }
   if (e.target.closest('.prayer-remove')) {
     var prayerEntry = e.target.closest('.prayer-entry');

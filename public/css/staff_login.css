@@ -134,6 +134,7 @@ body::after {
     border-bottom: 1px solid rgba(226, 232, 240, 0.95);
     flex-shrink: 0;
     background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
 }
 
@@ -216,8 +217,8 @@ body::after {
     background: rgba(255, 255, 255, 0.2);
     border: 1px solid rgba(255, 255, 255, 0.5);
     box-shadow: var(--shadow-lg);
-    backdrop-filter: blur(22px) saturate(150%);
     -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
     position: relative;
     overflow: hidden;
     animation: card-enter 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -621,12 +622,24 @@ body::after {
     inset: 0;
     z-index: 9999;
     background: rgba(248, 250, 252, 0.95);
+    -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 24px;
+    animation: loading-screen-enter 0.24s ease-out both;
+}
+
+@keyframes loading-screen-enter {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 .loading-ring-container {
@@ -727,36 +740,6 @@ body::after {
     color: var(--green-600);
 }
 
-.loading-progress-wrap {
-    width: 192px;
-}
-
-.loading-progress-track {
-    height: 5px;
-    background: #e2e8f0;
-    border-radius: 9999px;
-    overflow: hidden;
-}
-
-.loading-progress-bar {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--blue-600), var(--blue-500));
-    border-radius: 9999px;
-    transition: width 0.9s ease-in-out;
-}
-
-.loading-progress-bar.green {
-    background: linear-gradient(90deg, var(--green-600), var(--green-500));
-}
-
-.loading-check {
-    color: var(--text-500);
-    font-size: 12px;
-    opacity: 0;
-    animation: fade-in 0.4s ease forwards;
-}
-
 @keyframes fade-in {
     from {
         opacity: 0;
@@ -766,6 +749,16 @@ body::after {
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading-screen {
+        animation: none;
+    }
+
+    .loading-svg {
+        animation: none;
     }
 }
 
@@ -963,8 +956,8 @@ body::after {
     position: fixed;
     inset: 0;
     background: rgba(15, 23, 42, .6);
-    backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
     z-index: 9999;
     display: flex;
     align-items: center;

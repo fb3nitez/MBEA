@@ -180,10 +180,15 @@
                 <span class="label-text">Needed in ministry/service</span>
             </label>
 
-            <label class="label cursor-pointer justify-start gap-3 border border-base-content/20 p-3 rounded">
-                <input type="checkbox" name="churchInvolvementNoChurchInvolvementFurther" class="checkbox checkbox-sm" />
-                <span class="label-text">No church involvement</span>
-            </label>
+            <div>
+                <label class="label cursor-pointer justify-start gap-3 border border-base-content/20 p-3 rounded">
+                    <input type="checkbox" name="churchInvolvementOther" class="checkbox checkbox-sm" data-expands="church-involvement-other-expand" />
+                    <span class="label-text">Other</span>
+                </label>
+                <div id="church-involvement-other-expand" class="hidden mt-2">
+                    <input type="text" name="churchInvolvementOtherText" placeholder="Please specify" class="input input-bordered w-full" />
+                </div>
+            </div>
         </div>
     </div>
 

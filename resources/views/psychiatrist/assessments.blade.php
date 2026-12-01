@@ -17,7 +17,7 @@
       <button type="submit" class="btn-outline-sm">Search</button>
     </form>
     <div class="assessment-cards-grid" id="assessment-cards-grid">
-      <!-- Filled by JS -->
+      <x-skeleton type="cards" :rows="4" />
     </div>
     @if ($assessmentsPaginator->hasPages())
     <div class="pagination-wrap">
@@ -28,6 +28,10 @@
 
   <!-- Assessment Detail View (hidden until card clicked) -->
   <div id="assessment-detail-view" class="hidden">
+    <div id="assessment-loading-skeleton" class="assessment-loading-skeleton hidden" role="status" aria-label="Loading patient assessment">
+      <span class="sr-only">Loading patient assessment…</span>
+      <x-skeleton type="cards" :rows="4" />
+    </div>
     <div class="assess-detail-header">
       <button class="btn-ghost-back" id="assess-back-btn">
         <i data-feather="arrow-left"></i> Back to List

@@ -16,7 +16,7 @@
     No lifestyle assessments yet. Open a patient record and save a lifestyle assessment to see monitoring data here.
   </div>
   <div class="lifestyle-grid" id="lifestyle-grid">
-    <!-- Filled by JS -->
+    <x-skeleton type="cards" :rows="4" />
   </div>
 </section>
 @endsection

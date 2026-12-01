@@ -1,5 +1,5 @@
 /* ============================================================
-   MB.EA STAFF LOGIN — clean two-phase, no session until confirmed
+    MB.EA STAFF LOGIN — direct role-based authentication
    ============================================================ */
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -23,22 +23,12 @@ document.addEventListener("DOMContentLoaded", function () {
     var rolePill            = document.getElementById("role-pill");
     var loginRoleIcon       = document.getElementById("login-role-icon");
 
-    // Loading screen
+    // Loading screen shown while the browser fetches the dashboard.
     var loadingScreen       = document.getElementById("loading-screen");
     var loadingCircle       = document.getElementById("loading-circle");
     var loadingRoleIconSpin = document.getElementById("loading-role-icon-spinner");
     var loadingTextWrap     = document.getElementById("loading-text");
     var loadingRoleName     = document.getElementById("loading-role-name");
-    var loadingProgress     = document.getElementById("loading-progress-bar");
-    var loadingCheck        = document.getElementById("loading-check");
-
-    // Mismatch modal
-    var mismatchOverlay     = document.getElementById("mismatch-overlay");
-    var mismatchSelected    = document.getElementById("mismatch-selected");
-    var mismatchActual      = document.getElementById("mismatch-actual");
-    var mismatchCorrectLbl  = document.getElementById("mismatch-correct-label");
-    var mismatchYes         = document.getElementById("mismatch-yes");
-    var mismatchNo          = document.getElementById("mismatch-no");
 
     var currentRole = "Psychiatrist";
 
@@ -46,16 +36,6 @@ document.addEventListener("DOMContentLoaded", function () {
     function show(el) { if (el) el.classList.remove("hidden"); }
     function hide(el) { if (el) el.classList.add("hidden"); }
     function reIcons() { if (window.feather) window.feather.replace(); }
-
-    function getCsrf() {
-        var meta = document.querySelector('meta[name="csrf-token"]');
-        return meta ? meta.getAttribute("content") : "";
-    }
-
-    function resetBtn() {
-        if (btnSubmit)  { btnSubmit.disabled = false; btnSubmit.classList.remove("is-loading"); }
-        if (submitText) submitText.textContent = "Sign In";
-    }
 
     function showError(msg) {
         if (errorMsg) errorMsg.textContent = msg;
@@ -166,128 +146,36 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     } catch (e) {}
 
-    // ── Loading screen ────────────────────────────────────────
     function showLoading(role) {
         if (!loadingScreen) return;
         show(loadingScreen);
         hide(loadingTextWrap);
-        hide(loadingCheck);
-        if (loadingProgress) loadingProgress.style.width = "0%";
 
         var isCoach = role === "Life Coach";
-        if (loadingCircle)      loadingCircle.className = "loading-circle " + (isCoach ? "green-role" : "blue-role");
+        if (loadingCircle) loadingCircle.className = "loading-circle " + (isCoach ? "green-role" : "blue-role");
         if (loadingRoleIconSpin) loadingRoleIconSpin.setAttribute("data-feather", isCoach ? "heart" : "cpu");
-        if (loadingRoleName)    loadingRoleName.textContent = role;
-        if (loadingRoleName)    loadingRoleName.className   = "loading-role " + (isCoach ? "green-role" : "blue-role");
+        if (loadingRoleName) {
+            loadingRoleName.textContent = role;
+            loadingRoleName.className = "loading-role " + (isCoach ? "green-role" : "blue-role");
+        }
 
         reIcons();
-        setTimeout(function () { show(loadingTextWrap); }, 180);
-
-        var progress = 0;
-        var timer = setInterval(function () {
-            progress += Math.random() * 16 + 8;
-            if (progress > 100) progress = 100;
-            if (loadingProgress) loadingProgress.style.width = progress + "%";
-            if (progress >= 100) { clearInterval(timer); show(loadingCheck); }
-        }, 120);
+        show(loadingTextWrap);
     }
 
-    // ── Real login (Phase 2) — only called after role is confirmed ──
-    function doRealLogin(email, role, onSuccess, onFail) {
+    // ── Submit once; the server routes to the user's assigned role ──
+    function doRealLogin(email, role) {
         if (submitText) submitText.textContent = "Signing in...";
 
-        var formData = new FormData(loginForm);
-
-        fetch("/auth/login", {
-            method: "POST",
-            credentials: "same-origin",
-            body: formData,
-            headers: {
-                "X-Requested-With": "XMLHttpRequest",
-                "X-CSRF-TOKEN": getCsrf(),
-            },
-        })
-        .then(function (res) {
-            var url    = res.url || "";
-            var failed = url.indexOf("/login") !== -1 || url.indexOf("/staff") !== -1;
-            if (failed) throw new Error("Auth failed after role check.");
-            return url;
-        })
-        .then(function (dashboardUrl) {
-            if (rememberCheck && rememberCheck.checked) {
-                try { localStorage.setItem("mbea_email", email); } catch (e) {}
-            }
-            showLoading(role);
-            setTimeout(function () { window.location.href = dashboardUrl; }, 1500);
-        })
-        .catch(function (err) {
-            console.error("[staff_login] Phase 2 error:", err);
-            if (onFail) onFail();
-        });
-    }
-
-    // ── Mismatch modal ────────────────────────────────────────
-    function showMismatch(selectedRole, actualRole, email) {
-        if (mismatchSelected)  mismatchSelected.textContent  = selectedRole;
-        if (mismatchActual)    mismatchActual.textContent     = actualRole;
-        if (mismatchCorrectLbl) mismatchCorrectLbl.textContent = actualRole;
-        show(mismatchOverlay);
-        reIcons();
-
-        // "Yes — take me there" → NOW do the real login for the correct role
-        if (mismatchYes) {
-            mismatchYes.onclick = function () {
-                hide(mismatchOverlay);
-                if (btnSubmit) { btnSubmit.disabled = true; btnSubmit.classList.add("is-loading"); }
-                doRealLogin(email, actualRole, null, function () {
-                    resetBtn();
-                    if (passwordInput) passwordInput.value = "";
-                    showError("Sign in failed. Please try again.");
-                });
-            };
+        if (rememberCheck && rememberCheck.checked) {
+            try { localStorage.setItem("mbea_email", email); } catch (e) {}
         }
 
-        // "No — go back" → close modal, clear form, stay on login. NO session created.
-        if (mismatchNo) {
-            mismatchNo.onclick = function () {
-                hide(mismatchOverlay);
-                resetBtn();
-                if (passwordInput) passwordInput.value = "";
-                clearError();
-            };
-        }
-    }
-
-    // Close on backdrop click — same as No
-    if (mismatchOverlay) {
-        mismatchOverlay.addEventListener("click", function (e) {
-            if (e.target === mismatchOverlay) {
-                hide(mismatchOverlay);
-                resetBtn();
-                if (passwordInput) passwordInput.value = "";
-                clearError();
-            }
+        showLoading(role);
+        requestAnimationFrame(function () {
+            loginForm.submit();
         });
     }
-
-    // ── TWO-PHASE LOGIN ───────────────────────────────────────
-    /*
-     * PHASE 1 — /auth/check-role
-     *   Verifies credentials + returns actual role from DB.
-     *   Does NOT create a session (no Auth::attempt).
-     *
-     *   Result A: null role → wrong credentials → show error, stop.
-     *   Result B: role matches currentRole → PHASE 2 immediately.
-     *   Result C: role mismatches → show mismatch modal.
-     *             NO real login yet. User chooses:
-     *             - Yes → PHASE 2 runs now with the correct role
-     *             - No  → nothing, form resets, no session anywhere
-     *
-     * PHASE 2 — /auth/login
-     *   Only called after Phase 1 confirms identity AND:
-     *   either (a) role matched, or (b) user accepted the mismatch.
-     *   This is the ONLY place Auth::attempt fires.
-     */
 
     if (loginForm) {
         loginForm.addEventListener("submit", function (e) {
@@ -302,54 +190,16 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            if (btnSubmit)  { btnSubmit.disabled = true; btnSubmit.classList.add("is-loading"); }
-            if (submitText) submitText.textContent = "Verifying...";
-
-            /* ── PHASE 1 ── */
-            fetch("/auth/check-role", {
-                method: "POST",
-                credentials: "same-origin",
-                headers: {
-                    "Content-Type":     "application/json",
-                    "Accept":           "application/json",
-                    "X-Requested-With": "XMLHttpRequest",
-                    "X-CSRF-TOKEN":     getCsrf(),
-                },
-                body: JSON.stringify({ email: email, password: password }),
-            })
-            .then(function (res) { return res.json(); })
-            .then(function (data) {
-                var actualRole = data.role; // "Psychiatrist" | "Life Coach" | null
-
-                // Wrong credentials — stop everything
-                if (!actualRole) {
-                    resetBtn();
-                    showError("Invalid email or password. Please try again.");
-                    return;
-                }
-
-                // Role matches — go straight to real login
-                if (actualRole === currentRole) {
-                    doRealLogin(email, actualRole, null, function () {
-                        resetBtn();
-                        showError("Sign in failed. Please try again.");
-                    });
-                    return;
-                }
-
-                // Role mismatch — show modal, do NOT login yet
-                // User must explicitly confirm before any session is created
-                resetBtn();
-                showMismatch(currentRole, actualRole, email);
-            })
-            .catch(function (err) {
-                console.error("[staff_login] Phase 1 error:", err);
-                resetBtn();
-                showError("Could not verify credentials. Please try again.");
-            });
+            if (selectedRoleInput) selectedRoleInput.value = currentRole;
+            if (btnSubmit) { btnSubmit.disabled = true; btnSubmit.classList.add("is-loading"); }
+            doRealLogin(email, currentRole);
         });
     }
 
     showPortal();
     reIcons();
+    if (window.LOGIN_ERROR) {
+        showLoginFor(window.LOGIN_ROLE || "Psychiatrist");
+        showError(window.LOGIN_ERROR);
+    }
 });

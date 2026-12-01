@@ -283,11 +283,11 @@
     </div>
 
     <div class="subtab-panel lifestyle-form-panel" id="subtab-exercise">
-      <div id="exercise-prescription-app" data-prescription-kind="exercise"></div>
+      <div id="exercise-prescription-app" data-prescription-kind="exercise"><x-skeleton type="cards" :rows="3" /></div>
     </div>
 
     <div class="subtab-panel lifestyle-form-panel" id="subtab-nutrition">
-      <div id="nutrition-prescription-app" data-prescription-kind="nutrition"></div>
+      <div id="nutrition-prescription-app" data-prescription-kind="nutrition"><x-skeleton type="cards" :rows="3" /></div>
     </div>
 
     <!-- SUB-TAB: DIAGNOSTIC REQUEST -->

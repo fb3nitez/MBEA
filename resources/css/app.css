@@ -50,7 +50,7 @@
 
 
 .label-text {
-    text-wrap: wrap;
+    white-space: normal;
 }
 
 .intake-form-label {

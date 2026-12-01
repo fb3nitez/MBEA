@@ -90,6 +90,9 @@
       ecSaveBtn.addEventListener('click', function () {
         var id = getVal('ec-id');
         if (!id) return;
+        ecSaveBtn.disabled = true;
+        ecSaveBtn.classList.add('mbea-action-loading');
+        ecSaveBtn.setAttribute('aria-busy', 'true');
         var base = (window.PSYCH_ROUTES || {}).consultationsUpdate || '/psychiatrist/consultations';
         apiFetch(base + '/' + id, {
           method: 'PUT',
@@ -108,7 +111,11 @@
           buildConsultations(CONSULTATIONS);
           closeModal('edit-consult-modal');
           showToast(data.message || 'Consultation updated.');
-        }).catch(function (err) { showToast(err.message); });
+        }).catch(function (err) { showToast(err.message); }).finally(function () {
+          ecSaveBtn.disabled = false;
+          ecSaveBtn.classList.remove('mbea-action-loading');
+          ecSaveBtn.removeAttribute('aria-busy');
+        });
       });
     }
 
@@ -119,6 +126,9 @@
         if (!id) return;
         var c = CONSULTATIONS.find(function (x) { return String(x.id) === String(id); });
         if (!confirm('Delete consultation for ' + (c ? c.patient : 'this patient') + '? This cannot be undone.')) return;
+        ecDeleteBtn.disabled = true;
+        ecDeleteBtn.classList.add('mbea-action-loading');
+        ecDeleteBtn.setAttribute('aria-busy', 'true');
         var base = (window.PSYCH_ROUTES || {}).consultationsUpdate || '/psychiatrist/consultations';
         apiFetch(base + '/' + id, { method: 'DELETE' })
           .then(function (data) {
@@ -126,7 +136,11 @@
             buildConsultations(CONSULTATIONS);
             closeModal('edit-consult-modal');
             showToast(data.message || 'Consultation deleted.');
-          }).catch(function (err) { showToast(err.message); });
+          }).catch(function (err) { showToast(err.message); }).finally(function () {
+            ecDeleteBtn.disabled = false;
+            ecDeleteBtn.classList.remove('mbea-action-loading');
+            ecDeleteBtn.removeAttribute('aria-busy');
+          });
       });
     }
   }

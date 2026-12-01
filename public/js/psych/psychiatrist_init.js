@@ -52,6 +52,9 @@
         chief_complaint: getVal('new-complaint'),
         life_coach_id: getVal('new-coach') || null,
       };
+      savePatientBtn.classList.add('mbea-action-loading');
+      savePatientBtn.setAttribute('aria-busy', 'true');
+      savePatientBtn.disabled = true;
       apiFetch((window.PSYCH_ROUTES || {}).patientsStore || '/psychiatrist/patients', {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -62,7 +65,11 @@
         closeModal('add-patient-modal');
         showToast(data.message || ('Patient "' + name + '" added successfully.'));
         ['new-name', 'new-age', 'new-complaint'].forEach(function (id) { setVal(id, ''); });
-      }).catch(function (err) { showToast(err.message); });
+      }).catch(function (err) { showToast(err.message); }).finally(function () {
+        savePatientBtn.classList.remove('mbea-action-loading');
+        savePatientBtn.removeAttribute('aria-busy');
+        savePatientBtn.disabled = false;
+      });
     });
   }
 
@@ -79,6 +86,9 @@
       var notes = getVal('consult-notes');
       if (!patientId) { showToast('Please select a patient.'); return; }
       if (!date || !time) { showToast('Please select date and time.'); return; }
+      saveConsultBtn.classList.add('mbea-action-loading');
+      saveConsultBtn.setAttribute('aria-busy', 'true');
+      saveConsultBtn.disabled = true;
       apiFetch((window.PSYCH_ROUTES || {}).consultationsStore || '/psychiatrist/consultations', {
         method: 'POST',
         body: JSON.stringify({
@@ -93,7 +103,11 @@
         buildConsultations(CONSULTATIONS);
         closeModal('schedule-consult-modal');
         showToast(data.message || 'Consultation scheduled.');
-      }).catch(function (err) { showToast(err.message); });
+      }).catch(function (err) { showToast(err.message); }).finally(function () {
+        saveConsultBtn.classList.remove('mbea-action-loading');
+        saveConsultBtn.removeAttribute('aria-busy');
+        saveConsultBtn.disabled = false;
+      });
     });
   }
 

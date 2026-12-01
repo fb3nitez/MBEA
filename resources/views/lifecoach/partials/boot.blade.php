@@ -28,6 +28,7 @@ $lcRoutes = [
 'goalsDestroy' => url('/lifecoach/goals/__ID__'),
 ];
 @endphp
+<link rel="stylesheet" href="{{ asset('css/loading-skeletons.css') }}?v={{ filemtime(public_path('css/loading-skeletons.css')) }}" />
 <meta name="csrf-token" content="{{ csrf_token() }}" />
 <script>
   window.LC_ROUTES = @json($lcRoutes);
@@ -43,3 +44,4 @@ $lcRoutes = [
     UPDATES: @json($updates ?? (object) []),
   });
 </script>
+<script defer src="{{ asset('js/loading-skeletons.js') }}?v={{ filemtime(public_path('js/loading-skeletons.js')) }}"></script>

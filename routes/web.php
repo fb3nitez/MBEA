@@ -4,9 +4,6 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\IntakeFormController;
 use App\Http\Controllers\LifecoachController;
 use App\Http\Controllers\PsychiatristController;
-use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 
 // Public routes
@@ -118,21 +115,3 @@ Route::middleware(['auth', 'role:lifecoach'])
         Route::delete('/goals/{id}', 'destroyGoal')->name('goals.destroy');
     });
 
-// test route for role selection
-Route::post('/auth/check-role', function (Request $request) {
-    $user = User::where('email', $request->email)->first();
-
-    if (!$user || !Hash::check($request->password, $user->password)) {
-        return response()->json(['role' => null]);
-    }
-
-    if ($user->hasRole('psychiatrist')) {
-        return response()->json(['role' => 'Psychiatrist']);
-    }
-
-    if ($user->hasRole('lifecoach')) {
-        return response()->json(['role' => 'Life Coach']);
-    }
-
-    return response()->json(['role' => null]);
-});

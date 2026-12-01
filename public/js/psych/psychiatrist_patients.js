@@ -35,6 +35,10 @@ function switchPmTab(tab) {
 
 function populatePatientModal(p) {
   CURRENT_PATIENT = p;
+  var modal = document.getElementById('patient-detail-modal');
+  if (modal) modal.removeAttribute('data-loading');
+  var loadingSkeleton = document.getElementById('pm-loading-skeleton');
+  if (loadingSkeleton) loadingSkeleton.classList.add('hidden');
   var initials = (p.name || '?').split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
   var avatarEl = document.getElementById('pm-avatar');
   if (avatarEl) avatarEl.textContent = initials;
@@ -155,6 +159,7 @@ function populatePatientModal(p) {
     'religious_background_childhood_other_text',
     'religious_background_adolescent_other_text',
     'religious_background_current_other_text',
+    'church_involvement_other_text',
     'new_age_other_text',
     'additional_spiritual_issues_other_text',
   ].forEach(function (field) {
@@ -174,7 +179,6 @@ function populatePatientModal(p) {
 
   toggleExpandableInputs();
 
-  var modal = document.getElementById('patient-detail-modal');
   if (modal) modal.setAttribute('data-current-patient', p.id);
 
   if (window.displayAsHTML) window.displayAsHTML(p.clinical_notes);
@@ -188,6 +192,14 @@ window.viewPatient = function (id) {
   var local = findPatientLocal(id);
   if (local && local.medical_history !== undefined) {
     populatePatientModal(local);
+  } else {
+    var loadingModal = document.getElementById('patient-detail-modal');
+    var loadingSkeleton = document.getElementById('pm-loading-skeleton');
+    var loadingName = document.getElementById('pm-name');
+    if (loadingModal) loadingModal.setAttribute('data-loading', 'true');
+    if (loadingName) loadingName.textContent = 'Loading patient…';
+    if (loadingSkeleton) loadingSkeleton.classList.remove('hidden');
+    openModal('patient-detail-modal');
   }
 
   var base = (window.PSYCH_ROUTES || {}).patientsShow || '/psychiatrist/patients';
@@ -197,7 +209,10 @@ window.viewPatient = function (id) {
       populatePatientModal(data.patient);
     })
     .catch(function (err) {
-      if (!local) showToast(err.message || 'Unable to load patient.');
+      if (!local) {
+        closeModal('patient-detail-modal');
+        showToast(err.message || 'Unable to load patient.');
+      }
     });
 };
 
@@ -251,7 +266,9 @@ function openPatientExerciseNutritionPrescriptions(type) {
   document.getElementById('en-prescription-list-title').textContent = title;
   document.getElementById('en-prescription-list-patient').textContent = patient.name || 'Patient';
   document.getElementById('en-prescription-list-status').textContent = 'Loading prescriptions…';
-  document.getElementById('en-prescription-list').replaceChildren();
+  var prescriptionList = document.getElementById('en-prescription-list');
+  if (window.MbeaLoading) window.MbeaLoading.showRegion(prescriptionList, 'list', 3);
+  else prescriptionList.replaceChildren();
   document.getElementById('en-prescription-list-new').textContent = 'New ' + (type === 'exercise' ? 'Exercise' : 'Nutrition') + ' Prescription';
   closeModal('patient-detail-modal');
   openModal('exercise-nutrition-prescription-list-modal');
@@ -265,6 +282,8 @@ function openPatientExerciseNutritionPrescriptions(type) {
       });
       var list = document.getElementById('en-prescription-list');
       var status = document.getElementById('en-prescription-list-status');
+      if (window.MbeaLoading) window.MbeaLoading.clearRegion(list);
+      list.replaceChildren();
       status.textContent = prescriptions.length
         ? prescriptions.length + ' saved ' + (type === 'exercise' ? 'exercise' : 'nutrition') + ' prescription' + (prescriptions.length === 1 ? '' : 's')
         : 'No saved ' + (type === 'exercise' ? 'exercise' : 'nutrition') + ' prescriptions yet.';
@@ -301,6 +320,7 @@ function openPatientExerciseNutritionPrescriptions(type) {
     })
     .catch(function (error) {
       if (requestId !== activePrescriptionListRequest) return;
+      if (window.MbeaLoading) window.MbeaLoading.clearRegion(document.getElementById('en-prescription-list'));
       document.getElementById('en-prescription-list-status').textContent = error.message || 'Unable to load prescriptions.';
     });
 }
@@ -495,6 +515,15 @@ function currentPatientId() {
   return modal ? modal.getAttribute('data-current-patient') : null;
 }
 
+function trackPatientAction(button, request) {
+  if (window.MbeaLoading) window.MbeaLoading.setButton(button, true, 'Saving…');
+  else if (button) button.disabled = true;
+  return request.finally(function () {
+    if (window.MbeaLoading) window.MbeaLoading.setButton(button, false);
+    else if (button) button.disabled = false;
+  });
+}
+
 function bindPatientSaves() {
   var base = (window.PSYCH_ROUTES || {}).patientsUpdate || '/psychiatrist/patients';
 
@@ -502,7 +531,7 @@ function bindPatientSaves() {
   if (saveRecord) saveRecord.addEventListener('click', function () {
     var id = currentPatientId();
     if (!id) return;
-    apiFetch(base + '/' + id, {
+    trackPatientAction(saveRecord, apiFetch(base + '/' + id, {
       method: 'PUT',
       body: JSON.stringify({
         name: getVal('pr-fullname'),
@@ -518,7 +547,7 @@ function bindPatientSaves() {
         chief_complaint: getVal('pr-complaint'),
         primary_diagnosis: getVal('pr-diagnosis') || null,
       }),
-    }).then(function (data) {
+    })).then(function (data) {
       upsertPatientLocal(data.patient);
       populatePatientModal(data.patient);
       buildPatients(PATIENTS);
@@ -530,10 +559,10 @@ function bindPatientSaves() {
   if (saveMedical) saveMedical.addEventListener('click', function () {
     var id = currentPatientId();
     if (!id) return;
-    apiFetch(base + '/' + id + '/medical-history', {
+    trackPatientAction(saveMedical, apiFetch(base + '/' + id + '/medical-history', {
       method: 'PUT',
       body: JSON.stringify(collectMedicalHistory()),
-    }).then(function (data) {
+    })).then(function (data) {
       if (CURRENT_PATIENT) CURRENT_PATIENT.medical_history = data.medical_history;
       showToast(data.message || 'Medical history updated.');
     }).catch(function (err) { showToast(err.message); });
@@ -543,10 +572,10 @@ function bindPatientSaves() {
   if (savePsych) savePsych.addEventListener('click', function () {
     var id = currentPatientId();
     if (!id) return;
-    apiFetch(base + '/' + id + '/psychiatric-history', {
+    trackPatientAction(savePsych, apiFetch(base + '/' + id + '/psychiatric-history', {
       method: 'PUT',
       body: JSON.stringify(collectPsychiatricHistory()),
-    }).then(function (data) {
+    })).then(function (data) {
       if (CURRENT_PATIENT) CURRENT_PATIENT.psychiatric_history = data.psychiatric_history;
       showToast(data.message || 'Personal history updated.');
     }).catch(function (err) { showToast(err.message); });
@@ -565,10 +594,10 @@ function bindPatientSaves() {
       showToast('Complete all 3 days of dietary history before saving.');
       return;
     }
-    apiFetch(base + '/' + id + '/lifestyle', {
+    trackPatientAction(saveLifestyle, apiFetch(base + '/' + id + '/lifestyle', {
       method: 'PUT',
       body: JSON.stringify(collectLifestyle()),
-    }).then(function (data) {
+    })).then(function (data) {
       if (CURRENT_PATIENT) CURRENT_PATIENT.lifestyle_assessment = data.lifestyle_assessment;
       var lsIdx = LIFESTYLE_PATIENTS.findIndex(function (p) { return String(p.id) === String(id); });
       var entry = {
@@ -590,10 +619,10 @@ function bindPatientSaves() {
   if (saveSpiritual) saveSpiritual.addEventListener('click', function () {
     var id = currentPatientId();
     if (!id) return;
-    apiFetch(base + '/' + id + '/spiritual-intake', {
+    trackPatientAction(saveSpiritual, apiFetch(base + '/' + id + '/spiritual-intake', {
       method: 'PUT',
       body: JSON.stringify(collectSpiritualIntake()),
-    }).then(function (data) {
+    })).then(function (data) {
       if (CURRENT_PATIENT) CURRENT_PATIENT.spiritual_intake = data.spiritual_intake;
       showToast(data.message || 'Spiritual intake updated.');
     }).catch(function (err) { showToast(err.message); });
@@ -603,10 +632,10 @@ function bindPatientSaves() {
   if (saveInterventions) saveInterventions.addEventListener('click', function () {
     var id = currentPatientId();
     if (!id) return;
-    apiFetch(base + '/' + id + '/interventions', {
+    trackPatientAction(saveInterventions, apiFetch(base + '/' + id + '/interventions', {
       method: 'PUT',
       body: JSON.stringify(collectInterventions()),
-    }).then(function (data) {
+    })).then(function (data) {
       if (CURRENT_PATIENT) CURRENT_PATIENT.interventions = data.interventions;
       showToast(data.message || 'Interventions updated.');
     }).catch(function (err) { showToast(err.message); });
@@ -617,10 +646,10 @@ function bindPatientSaves() {
     var id = currentPatientId();
     if (!id) return;
     var coachId = getVal('pm-coach-select') || null;
-    apiFetch(base + '/' + id, {
+    trackPatientAction(saveCoach, apiFetch(base + '/' + id, {
       method: 'PUT',
       body: JSON.stringify({ life_coach_id: coachId }),
-    }).then(function (data) {
+    })).then(function (data) {
       upsertPatientLocal(data.patient);
       populatePatientModal(data.patient);
       buildPatients(PATIENTS);

@@ -6,10 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token() }}" />
   <title>MB.EA — @yield('title')</title>
+  <link rel="stylesheet" href="{{ asset('css/loading-skeletons.css') }}?v={{ filemtime(public_path('css/loading-skeletons.css')) }}" />
   <link rel="stylesheet" href="{{ asset('css/psychiatrist.css') }}?v={{ filemtime(public_path('css/psychiatrist.css')) }}" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  @vite(['resources/js/app.js', 'resources/js/clinical-notes.js', 'resources/css/clinical-notes.css'])
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.js"></script>
+  @vite(['resources/js/app.js', 'resources/js/clinical-notes-loader.js', 'resources/css/clinical-notes.css'])
   <link rel="icon" type="image/png" href="{{ asset('assets/mbea_logo.png') }}" />
 </head>
 
@@ -126,6 +126,7 @@ $page = trim($__env->yieldContent('page'));
     };
     window.PSYCH_DATA = window.PSYCH_DATA || {};
   </script>
+  <script defer src="{{ asset('js/loading-skeletons.js') }}?v={{ filemtime(public_path('js/loading-skeletons.js')) }}"></script>
   @stack('scripts')
   @foreach([
   'psychiatrist_core.js',
@@ -136,11 +137,8 @@ $page = trim($__env->yieldContent('page'));
   'psychiatrist_prescriptions.js',
   'psychiatrist_init.js',
   ] as $psychScript)
-  <script src="{{ asset('js/psych/' . $psychScript) }}?v={{ filemtime(public_path('js/psych/' . $psychScript)) }}"></script>
+  <script defer src="{{ asset('js/psych/' . $psychScript) }}?v={{ filemtime(public_path('js/psych/' . $psychScript)) }}"></script>
   @endforeach
-  <script>
-    feather.replace();
-  </script>
 </body>
 
 </html>

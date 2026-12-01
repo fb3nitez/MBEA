@@ -46,9 +46,9 @@
             </div>
           </div>
 
-          <div class="tasks-summary-row" id="tasks-summary"></div>
+          <div class="tasks-summary-row" id="tasks-summary"><x-skeleton type="cards" :rows="3" /></div>
 
-          <div class="tasks-full-list" id="tasks-full-list"></div>
+          <div class="tasks-full-list" id="tasks-full-list"><x-skeleton type="list" :rows="5" /></div>
         </div>
       </div>
     </div>

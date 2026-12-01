@@ -19,6 +19,17 @@ it('accepts trauma checkbox values submitted as on from the browser', function (
         'course' => 'Psychology',
         'chiefComplaint' => 'Feeling anxious and overwhelmed',
         'healthScore' => 7,
+        'dietaryHistory' => [
+            'overview' => [
+                'diet' => 'Balanced meals',
+                'home' => 'Mostly home-cooked meals',
+                'time' => 'Regular meal times',
+                'foods' => 'Rice, vegetables, and fish',
+            ],
+            'day1' => ['meals' => ['breakfast' => 'Oatmeal', 'am_snack' => 'Banana', 'lunch' => 'Rice and fish', 'pm_snack' => 'Crackers', 'dinner' => 'Rice and vegetables']],
+            'day2' => ['meals' => ['breakfast' => 'Egg and toast', 'am_snack' => 'Apple', 'lunch' => 'Chicken and rice', 'pm_snack' => 'Yogurt', 'dinner' => 'Soup']],
+            'day3' => ['meals' => ['breakfast' => 'Cereal', 'am_snack' => 'None', 'lunch' => 'Vegetable noodles', 'pm_snack' => 'None', 'dinner' => 'Fish and rice']],
+        ],
         'traumaPhysical' => 'on',
         'tpChild' => 'on',
         'tpPast' => 'on',

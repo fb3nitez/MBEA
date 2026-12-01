@@ -14,6 +14,7 @@ uses(RefreshDatabase::class);
 
 const CONVERT_MIGRATION = '2026_09_21_000003_convert_lx_clinical_templates_to_rx';
 const DEFAULT_SEED_MIGRATION = '2026_09_21_000004_insert_default_rx_lifestyle_templates';
+const RX_MEDICATION_TEMPLATES_MIGRATION = '2026_11_30_000001_replace_empty_rx_templates_with_medication_templates';
 
 function makeRxPsychiatristUser(string $email = 'rx-lifestyle-psych@medcare.ph'): User
 {
@@ -239,7 +240,7 @@ it('denies guests from saving prescriptions', function () {
     $patient = makeRxPatient('Rx Guest Deny');
 
     $this->postJson(route('psychiatrist.prescriptions.store', $patient->id), rxPayload())
-        ->assertRedirect(route('login'));
+        ->assertUnauthorized();
 
     expect(Prescription::count())->toBe(0);
 });
@@ -371,6 +372,7 @@ it('inserts default rx lifestyle templates without duplicating or overwriting', 
     ]);
 
     rerunMigration(DEFAULT_SEED_MIGRATION);
+    rerunMigration(RX_MEDICATION_TEMPLATES_MIGRATION);
 
     $insomnia = ClinicalTemplate::where('name', 'Insomnia — Sleep Hygiene Plan')
         ->where('type', 'rx')
@@ -378,7 +380,10 @@ it('inserts default rx lifestyle templates without duplicating or overwriting', 
 
     expect($insomnia)->toHaveCount(1)
         ->and($insomnia->first()->description)->toBe('User-edited version')
-        ->and(ClinicalTemplate::where('type', 'rx')->where('name', 'Depression — Graded Exercise')->exists())->toBeTrue()
-        ->and(ClinicalTemplate::where('type', 'rx')->where('name', 'Mediterranean-Style Nutrition Plan')->exists())->toBeTrue()
-        ->and(ClinicalTemplate::where('type', 'rx')->where('name', 'Depression — SSRI + Graded Exercise')->exists())->toBeTrue();
+        ->and(ClinicalTemplate::where('type', 'rx')->where('name', 'Depression — Graded Exercise')->exists())->toBeFalse()
+        ->and(ClinicalTemplate::where('type', 'rx')->where('name', 'Mediterranean-Style Nutrition Plan')->exists())->toBeFalse()
+        ->and(ClinicalTemplate::where('type', 'rx')->where('name', 'Depression — SSRI + Graded Exercise')->exists())->toBeTrue()
+        ->and(ClinicalTemplate::where('type', 'rx')->where('name', 'GAD — Sertraline + PRN Clonazepam')->first()->payload['meds'])->toHaveCount(2)
+        ->and(ClinicalTemplate::where('type', 'rx')->where('name', 'Schizophrenia — Risperidone Starter')->first()->payload['meds'])->toHaveCount(2)
+        ->and(ClinicalTemplate::where('type', 'rx')->where('name', 'Bipolar — Mood Stabilizer')->first()->payload['meds'])->toHaveCount(2);
 });

@@ -44,7 +44,7 @@
               <option value="">All Patients</option>
             </select>
           </div>
-          <div class="global-notes-list" id="global-notes-list"></div>
+          <div class="global-notes-list" id="global-notes-list"><x-skeleton type="list" :rows="4" /></div>
         </div>
       </div>
     </div>

@@ -434,6 +434,10 @@ class PatientService
             ],
         ];
 
+        $defaults = array_values(array_filter($defaults, static function (array $template): bool {
+            return $template['type'] !== 'rx' || ! empty($template['payload']['meds']);
+        }));
+
         foreach ($defaults as $row) {
             ClinicalTemplate::create($row);
         }
@@ -688,6 +692,7 @@ class PatientService
             'religious_background_childhood_other_text',
             'religious_background_adolescent_other_text',
             'religious_background_current_other_text',
+            'church_involvement_other_text',
             'new_age_other_text',
             'additional_spiritual_issues_other_text',
             'spiritual_explain_hypnosis',
