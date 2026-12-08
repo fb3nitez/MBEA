@@ -16,6 +16,8 @@ Route::post('/submit-intake', [IntakeFormController::class, 'store'])->name('int
 // Auth routes
 Route::middleware('guest')->get('/login', fn() => view('staff_login'))->name('login');
 Route::post('/auth/login', [AuthController::class, 'login'])->name('auth.login');
+Route::post('/auth/confirm-role', [AuthController::class, 'confirmRole'])->name('auth.confirm-role');
+Route::post('/auth/cancel-role-confirmation', [AuthController::class, 'cancelRoleConfirmation'])->name('auth.cancel-role-confirmation');
 Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
 // Psychiatrist routes

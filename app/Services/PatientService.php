@@ -577,6 +577,7 @@ class PatientService
                 'cancer_specify' => $data['cancer_specify'] ?? null,
                 'other_medical_specify' => $data['other_medical_specify'] ?? null,
                 'current_medications' => $data['current_medications'] ?? null,
+                'food_allergies' => $data['food_allergies'] ?? null,
                 'family_hypertension_relation' => $data['family_hypertension_relation'] ?? null,
                 'family_stroke_relation' => $data['family_stroke_relation'] ?? null,
                 'family_diabetes_relation' => $data['family_diabetes_relation'] ?? null,

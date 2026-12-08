@@ -48,6 +48,69 @@
   --noise: 1;
 }
 
+/* Fade the native DaisyUI dialogs used by the intake flow on both open and close. */
+dialog.modal[open]:not(.is-closing) {
+    animation: intake-dialog-in 180ms ease-out both;
+}
+
+dialog.modal[open]:not(.is-closing) .modal-box {
+    animation: intake-dialog-panel-in 200ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+dialog.modal.is-closing {
+    animation: intake-dialog-out 160ms ease-in both;
+}
+
+dialog.modal.is-closing .modal-box {
+    animation: intake-dialog-panel-out 160ms ease-in both;
+}
+
+dialog.modal::backdrop {
+    animation: intake-dialog-backdrop-in 180ms ease-out both;
+}
+
+dialog.modal.is-closing::backdrop {
+    animation: intake-dialog-backdrop-out 160ms ease-in both;
+}
+
+@keyframes intake-dialog-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes intake-dialog-panel-in {
+    from { opacity: 0; transform: translateY(8px) scale(.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes intake-dialog-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes intake-dialog-panel-out {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(5px) scale(.99); }
+}
+
+@keyframes intake-dialog-backdrop-in {
+    from { background-color: rgb(15 23 42 / 0%); }
+    to { background-color: rgb(15 23 42 / 50%); }
+}
+
+@keyframes intake-dialog-backdrop-out {
+    from { background-color: rgb(15 23 42 / 50%); }
+    to { background-color: rgb(15 23 42 / 0%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    dialog.modal,
+    dialog.modal .modal-box,
+    dialog.modal::backdrop {
+        animation-duration: .01ms !important;
+    }
+}
+
 
 .label-text {
     white-space: normal;

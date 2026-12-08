@@ -198,6 +198,7 @@ class IntakeFormService
             'other_medical' => $data['pmhOther'] ?? false,
             'other_medical_specify' => $data['pmhOtherSpecify'] ?? null,
             'current_medications' => $data['currentMedications'] ?? null,
+            'food_allergies' => $data['foodAllergies'] ?? null,
 
             // Family Medical History
             'family_hypertension' => $data['fhHypertension'] ?? false,

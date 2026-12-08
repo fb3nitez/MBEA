@@ -162,7 +162,8 @@ it('opens a saved exercise nutrition prescription in its PDF preview page', func
     ])->render();
 
     expect($pdfHtml)
-        ->toContain('Prescribed by: ' . $psychiatrist->name)
+        ->toContain('class="rx-letterhead-name">' . $psychiatrist->name . '</div>')
+        ->toContain('Hospital Affiliations:')
         ->toContain('Date: ' . today()->format('m / d / Y'));
 
     $response = $this->actingAs($psychiatrist)

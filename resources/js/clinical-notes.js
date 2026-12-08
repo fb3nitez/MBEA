@@ -240,7 +240,7 @@ function currentPatientId() {
 function displayAsHTML(data) {
     try {
         if (!data) {
-            editor.commands.clearContent(true);
+            editor.commands.clearContent(false);
             currentContent = JSON.stringify(editor.getJSON());
             updateUnsavedIndicator();
             return;
@@ -256,13 +256,8 @@ function displayAsHTML(data) {
             return;
         }
 
-        const { tr } = editor.state;
-        const node = editor.schema.nodeFromJSON(content);
-        currentContent = JSON.stringify(node.toJSON());
-
-        tr.replaceWith(0, editor.state.doc.content.size, node);
-        tr.setMeta("addToHistory", false);
-        editor.view.dispatch(tr);
+        editor.commands.setContent(content, { emitUpdate: false });
+        currentContent = JSON.stringify(editor.getJSON());
 
         updateUnsavedIndicator();
 

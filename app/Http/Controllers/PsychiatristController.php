@@ -688,6 +688,8 @@ class PsychiatristController extends Controller
         return Pdf::loadView('psychiatrist.exercise_nutrition_prescription_pdf', [
             'prescription' => $prescription,
             'prescriberName' => $prescription->prescriber?->name ?? auth()->user()->name,
+            'prescriber' => $prescription->prescriber ?? auth()->user(),
+            'clinicLogo' => asset('assets/mbea_logo.png'),
         ])->setPaper('letter')->stream(
             Str::slug($prescription->type . '-prescription-' . $prescription->id) . '.pdf'
         );

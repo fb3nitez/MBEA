@@ -20,10 +20,10 @@
                     <thead>
                         <tr>
                             <th>Life Coach</th>
-                              <th>Email</th>
+                                                        <th>Email</th>
                             <th>Phone</th>
                             <th>Bio</th>
-                            <th><span class="sr-only">Actions</span></th>
+                                                        <th class="lc-table-action-heading">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -119,8 +119,26 @@
             var modal = document.getElementById('coach-form');
             var open = document.getElementById('open-coach-modal');
             var close = document.getElementById('close-coach-modal');
-            function closeModal() { if (modal) modal.classList.add('hidden'); }
-            if (open) open.addEventListener('click', function () { modal.classList.remove('hidden'); document.getElementById('coach-name').focus(); });
+            var closeTimer;
+            function closeModal() {
+                if (!modal) return;
+                clearTimeout(closeTimer);
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    modal.classList.remove('is-closing');
+                    modal.classList.add('hidden');
+                    return;
+                }
+                modal.classList.add('is-closing');
+                closeTimer = setTimeout(function () {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('is-closing');
+                }, 170);
+            }
+            if (open) open.addEventListener('click', function () {
+                clearTimeout(closeTimer);
+                modal.classList.remove('is-closing', 'hidden');
+                document.getElementById('coach-name').focus();
+            });
             if (close) close.addEventListener('click', closeModal);
             if (modal) modal.addEventListener('click', function (event) { if (event.target === modal) closeModal(); });
             document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) closeModal(); });

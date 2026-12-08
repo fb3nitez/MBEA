@@ -14,7 +14,7 @@
       </button>
     </div>
     <div class="table-wrap">
-      <table class="data-table">
+      <table class="data-table consultations-table">
         <thead>
           <tr>
             <th>Patient</th>
@@ -23,7 +23,7 @@
             <th>Type</th>
             <th>Status</th>
             <th>Notes</th>
-            <th>Actions</th>
+            <th class="consultation-actions-heading">Actions</th>
           </tr>
         </thead>
         <tbody id="consults-tbody">

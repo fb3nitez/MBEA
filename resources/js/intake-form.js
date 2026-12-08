@@ -2,7 +2,6 @@ class PatientIntakeForm {
     constructor() {
         this.currentStep = 1;
         this.totalSteps = 6;
-        this.formData = {};
         this.stepValidators = {
             1: this.validateStep1.bind(this),
             2: this.validateStep2.bind(this),
@@ -12,9 +11,47 @@ class PatientIntakeForm {
         };
 
         this.init();
-        this.loadFromStorage();
+        this.initDialogMotion();
         this.bindEvents();
         this.updateUI();
+    }
+
+    initDialogMotion() {
+        document.querySelectorAll('dialog.modal').forEach(dialog => {
+            dialog.addEventListener('cancel', event => {
+                event.preventDefault();
+                this.closeDialogAnimated(dialog);
+            });
+
+            dialog.querySelectorAll('form[method="dialog"]').forEach(form => {
+                form.addEventListener('submit', event => {
+                    event.preventDefault();
+                    this.closeDialogAnimated(dialog, event.submitter ? event.submitter.value : '');
+                });
+            });
+        });
+    }
+
+    closeDialogAnimated(dialog, returnValue, onClosed) {
+        if (!dialog || !dialog.open) {
+            if (onClosed) onClosed();
+            return;
+        }
+
+        clearTimeout(dialog._motionCloseTimer);
+        const finishClose = () => {
+            dialog.classList.remove('is-closing');
+            if (dialog.open) dialog.close(returnValue || '');
+            if (onClosed) onClosed();
+        };
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            finishClose();
+            return;
+        }
+
+        dialog.classList.add('is-closing');
+        dialog._motionCloseTimer = setTimeout(finishClose, 160);
     }
 
     init() {
@@ -41,19 +78,6 @@ class PatientIntakeForm {
         this.elements.healthScoreDisplay.textContent = this.elements.healthScoreInput.value;
     }
 
-    loadFromStorage() {
-        try {
-            const saved = localStorage.getItem('intake_form_data');
-            if (saved) {
-                const data = JSON.parse(saved);
-                this.formData = data;
-                this.populateForm(data);
-            }
-        } catch (e) {
-            console.error('Failed to load from storage:', e);
-        }
-    }
-
     getStepFromUrl() {
         const urlParams = new URLSearchParams(window.location.search);
         const stepParam = urlParams.get('step');
@@ -66,16 +90,6 @@ class PatientIntakeForm {
         }
 
         return 1;
-    }
-
-    saveToStorage() {
-        try {
-            const data = this.collectFormData();
-            data._currentStep = this.currentStep;
-            localStorage.setItem('intake_form_data', JSON.stringify(data));
-        } catch (e) {
-            console.error('Failed to save to storage:', e);
-        }
     }
 
     collectFormData() {
@@ -124,71 +138,6 @@ class PatientIntakeForm {
         return data;
     }
 
-    populateForm(data) {
-        if (data.dietaryHistory) {
-            document.querySelectorAll('[name^="dietaryHistory["]').forEach(input => {
-                const overviewMatch = input.name.match(/^dietaryHistory\[overview\]\[([^\]]+)\]$/);
-                if (overviewMatch) {
-                    input.value = data.dietaryHistory.overview?.[overviewMatch[1]] || '';
-                    return;
-                }
-                const mealMatch = input.name.match(/^dietaryHistory\[(day[123])\]\[meals\]\[([^\]]+)\]$/);
-                if (mealMatch) input.value = data.dietaryHistory[mealMatch[1]]?.meals?.[mealMatch[2]] || '';
-            });
-        }
-
-        // Populate text inputs, textareas, selects
-        document.querySelectorAll('input:not([type="radio"]):not([type="checkbox"]), textarea, select').forEach(input => {
-            if (data[input.name] !== undefined) {
-                input.value = data[input.name];
-            }
-        });
-
-        // Populate checkboxes
-        document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
-            if (data[checkbox.name] !== undefined) {
-                checkbox.checked = !!data[checkbox.name];
-            }
-        });
-
-        // Populate radio buttons
-        document.querySelectorAll('input[type="radio"]').forEach(radio => {
-            if (data[radio.name] !== undefined && data[radio.name] === radio.value) {
-                radio.checked = true;
-            }
-        });
-
-        // Trigger change events for dependent fields
-        document.querySelectorAll('input[type="checkbox"][data-expands], input[type="radio"][data-expands]').forEach(input => {
-            this.handleExpandable(input);
-        });
-
-        // Update age display
-        if (data.birthday) {
-            this.updateAge(data.birthday);
-        }
-
-        // Update employment status dependent fields
-        const employmentStatusSelect = document.querySelector('select[name="employmentStatus"]');
-        if (employmentStatusSelect) {
-            this.handleEmploymentStatusToggle(employmentStatusSelect);
-        }
-
-        // Update gender display
-        if (typeof data.gender === 'string' && data.gender.toLowerCase() === 'other') {
-            const genderInput = document.getElementById('genderInput');
-            if (genderInput) {
-                genderInput.value = data.gender_other;
-                genderInput.classList.remove('hidden');
-            }
-        }
-
-        // Update slider displays
-        document.querySelectorAll('input[type="range"]').forEach(slider => {
-            this.updateSliderDisplay(slider);
-        });
-    }
-
     bindEvents() {
         // Form controls and buttons already use visible labels, titles, and aria-labels.
         // Navigation
@@ -198,7 +147,7 @@ class PatientIntakeForm {
         // Form submission
         this.elements.btnSubmit.addEventListener('click', () => this.submitForm());
 
-        // Auto-save on input
+        // Keep dependent displays synchronized without persisting personal health data.
         document.addEventListener('input', (e) => {
             if (e.target.closest('#intake-form')) {
                 if (e.target.type === 'range') {
@@ -207,11 +156,10 @@ class PatientIntakeForm {
                 if (e.target.id === 'birthday') {
                     this.updateAge(e.target.value);
                 }
-                this.debounceSave();
             }
         });
 
-        // Auto-save on change (for checkboxes, radios, selects)
+        // Update expandable sections and dependent fields.
         document.addEventListener('change', (e) => {
             if (e.target.closest('#intake-form')) {
                 // Handle gender toggle
@@ -230,7 +178,6 @@ class PatientIntakeForm {
                 if (e.target.id === 'health-score') {
                     this.elements.healthScoreDisplay.textContent = e.target.value;
                 }
-                this.debounceSave();
             }
         });
 
@@ -258,13 +205,6 @@ class PatientIntakeForm {
         document.querySelectorAll('#intake-form input[type="file"]').forEach((input) => {
             input.setAttribute('title', 'Choose a file to upload');
         });
-    }
-
-    debounceSave() {
-        clearTimeout(this.saveTimeout);
-        this.saveTimeout = setTimeout(() => {
-            this.saveToStorage();
-        }, 500);
     }
 
     // ============================================================
@@ -412,8 +352,6 @@ class PatientIntakeForm {
         }
 
         this.clearFieldErrors();
-        this.saveToStorage();
-
         if (this.currentStep < this.totalSteps) {
             this.currentStep++;
             this.updateUI();
@@ -667,9 +605,15 @@ class PatientIntakeForm {
     }
 
     startOver() {
-        localStorage.removeItem('intake_form_data');
         const url = new URL(window.location.href);
         url.searchParams.delete('step');
+        const openDialog = document.querySelector('dialog.modal[open]');
+        if (openDialog) {
+            this.closeDialogAnimated(openDialog, '', () => {
+                window.location.href = url;
+            });
+            return;
+        }
         window.location.href = url;
     }
 
@@ -777,6 +721,7 @@ class PatientIntakeForm {
         document.getElementById('summary-cancer').textContent = data.pmhCancerSpecify || 'N/A';
         document.getElementById('summary-other-medical').textContent = data.pmhOtherSpecify || 'N/A';
         document.getElementById('summary-medications').textContent = data.currentMedications || 'Not provided';
+        document.getElementById('summary-food-allergies').textContent = data.foodAllergies || 'Not provided';
 
         // Family History
         const fhList = [];
@@ -868,6 +813,13 @@ window.toggleReviewCard = function (cardId) {
 // ============================================================
 // Initialize the form
 document.addEventListener('DOMContentLoaded', () => {
+    // Older versions saved health and identity data in localStorage on shared kiosks.
+    try {
+        localStorage.removeItem('intake_form_data');
+    } catch (e) {
+        console.warn('Unable to clear a previously saved intake draft.', e);
+    }
+
     window.intakeForm = new PatientIntakeForm();
 });
 

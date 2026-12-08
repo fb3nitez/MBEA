@@ -594,7 +594,7 @@ function showTemplateChoiceModal(templateName) {
             setTimeout(function () {
                 overlay.remove();
                 resolve(result);
-            }, 160);
+            }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 160);
         };
         overlay.querySelector(".template-choice-replace").addEventListener("click", function () { close("replace"); });
         overlay.querySelector(".template-choice-merge").addEventListener("click", function () { close("merge"); });
@@ -1161,7 +1161,7 @@ function showTemplateDeleteModal(templateName) {
             setTimeout(function () {
                 overlay.remove();
                 resolve(confirmed);
-            }, 160);
+            }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 160);
         };
         overlay.querySelector(".template-choice-delete-confirm").addEventListener("click", function () { close(true); });
         overlay.querySelector(".template-choice-cancel").addEventListener("click", function () { close(false); });

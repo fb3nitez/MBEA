@@ -24,6 +24,7 @@ class UpdateMedicalHistoryRequest extends FormRequest
 
         $rules = array_fill_keys($booleanFields, ['nullable', 'boolean']);
         $rules['current_medications'] = ['nullable', 'string', 'max:5000'];
+        $rules['food_allergies'] = ['nullable', 'string', 'max:2000'];
 
         foreach ([
             'autoimmune_specify', 'cancer_specify', 'other_medical_specify',

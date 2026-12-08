@@ -110,6 +110,10 @@
                     <span id="summary-medications" class="text-base-content/80 text-right">Not provided</span>
                 </div>
                 <div class="summary-row flex justify-between py-1 border-b border-base-content/5">
+                    <span class="font-medium">Food Allergies or Intolerances</span>
+                    <span id="summary-food-allergies" class="text-base-content/80 text-right">Not provided</span>
+                </div>
+                <div class="summary-row flex justify-between py-1 border-b border-base-content/5">
                     <span class="font-medium">Family Medical History</span>
                     <span id="summary-fh" class="text-base-content/80">None selected</span>
                 </div>

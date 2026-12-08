@@ -799,6 +799,7 @@ class LifeCoachService
             'clinical_notes' => $clinicalNotes,
             'conditions' => $conditions,
             'medications' => $mh?->current_medications ?? '—',
+            'food_allergies' => $mh?->food_allergies ?? '—',
             'family' => $familyHistory,
             'psychiatric' => $psychiatric,
             'lifestyle' => $lifestyle,

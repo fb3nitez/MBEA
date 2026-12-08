@@ -86,3 +86,12 @@ test('exercise and nutrition prescriptions use the shared print preview flow', f
         ->toContain('root.querySelector(".en-print-button").addEventListener("click", function () { savePrescription(true); });');
 });
 
+    test('clinical notes replace the editor document through the supported Tiptap command', function () {
+        $source = file_get_contents(resource_path('js/clinical-notes.js'));
+
+        expect($source)
+        ->toContain('editor.commands.setContent(content, { emitUpdate: false });')
+        ->toContain('editor.commands.clearContent(false);')
+        ->not->toContain('tr.replaceWith(0, editor.state.doc.content.size, node);');
+    });
+

@@ -112,7 +112,7 @@
         </div>
 
         <!-- Login Form -->
-        <form action="{{ route('auth.login') }}" method="post" id="login-form" class="login-form" novalidate>
+        <form action="{{ route('auth.login') }}" method="post" id="login-form" class="login-form" data-confirm-url="{{ route('auth.confirm-role') }}" data-cancel-url="{{ route('auth.cancel-role-confirmation') }}" novalidate>
           @csrf
           <input type="hidden" id="selected-role" name="selected_role" value="{{ old('selected_role', 'Psychiatrist') }}" />
 
@@ -158,6 +158,33 @@
 
 
   <!-- ======================================================
+     ROLE MISMATCH CONFIRMATION
+====================================================== -->
+  <div id="mismatch-overlay" class="mismatch-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mismatch-title">
+    <div class="mismatch-card">
+      <div class="mismatch-icon-wrap">
+        <div class="mismatch-icon"><i data-feather="alert-triangle"></i></div>
+      </div>
+      <h2 class="mismatch-title" id="mismatch-title">Wrong Role Selected</h2>
+      <p class="mismatch-body">
+        These credentials are for <strong id="mismatch-actual">Life Coach</strong>, not
+        <strong id="mismatch-selected">Psychiatrist</strong>. Continue to the
+        <strong id="mismatch-correct-label">Life Coach</strong> dashboard?
+      </p>
+      <div class="mismatch-actions">
+        <button type="button" class="mismatch-btn-yes" id="mismatch-yes">
+          <i data-feather="check-circle"></i>
+          Yes, take me there
+        </button>
+        <button type="button" class="mismatch-btn-no" id="mismatch-no">
+          <i data-feather="x-circle"></i>
+          No, go back
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================
      LOADING SCREEN
 ====================================================== -->
   <div id="loading-screen" class="loading-screen hidden">
@@ -172,7 +199,7 @@
     </div>
 
     <div class="loading-text hidden" id="loading-text">
-      <p class="loading-label">LOGGING IN AS</p>
+      <p class="loading-label" id="loading-label">VERIFYING CREDENTIALS</p>
       <p class="loading-role" id="loading-role-name">Psychiatrist</p>
     </div>
 

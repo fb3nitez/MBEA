@@ -354,6 +354,9 @@
         var searchTimer = null;
         var currentMatches = [];
         var activeIndex = -1;
+        var assessmentRequestSequence = 0;
+        var assessmentAutoValues = { hwb: null, vitals: null };
+        var allergyAutoValue = null;
         var prescriber = psychData.prescriber || {};
         var prescriberStamp = definition.type === "exercise" ? "Ex" : "Nu";
         var toc = definition.sections.map(function (section, index) {
@@ -412,8 +415,87 @@
             status.classList.toggle("is-error", !!isError);
         }
 
+        function assessmentValue(value) {
+            return value == null ? "" : String(value).trim();
+        }
+
+        function applyAssessmentVitals(assessment) {
+            var biological = assessment && assessment.biological || {};
+            var hwbParts = [];
+            var vitalParts = [];
+            var height = assessmentValue(biological.height);
+            var weight = assessmentValue(biological.weight);
+            var bmi = assessmentValue(biological.bmi);
+            var heartRate = assessmentValue(biological.hr);
+            var bloodPressure = assessmentValue(biological.bp);
+
+            if (height) hwbParts.push("Height: " + height);
+            if (weight) hwbParts.push("Weight: " + weight);
+            if (bmi) hwbParts.push("BMI: " + bmi);
+            if (heartRate) vitalParts.push("Resting heart rate: " + heartRate);
+            if (bloodPressure) vitalParts.push("Blood pressure: " + bloodPressure);
+
+            [
+                { key: "hwb", value: hwbParts.join(" · ") },
+                { key: "vitals", value: vitalParts.join(" · ") },
+            ].forEach(function (item) {
+                if (!item.value) return;
+                var input = form.querySelector('[data-key="' + item.key + '"]');
+                if (!input || input.value.trim()) return;
+                input.value = item.value;
+                values[item.key] = item.value;
+                assessmentAutoValues[item.key] = item.value;
+            });
+        }
+
+        function loadPatientAssessment(patientId) {
+            var requestId = ++assessmentRequestSequence;
+            var route = (window.PSYCH_ROUTES || {}).assessmentsShow || "/psychiatrist/patients/__ID__/assessment";
+            apiFetch(route.replace("__ID__", encodeURIComponent(patientId)))
+                .then(function (data) {
+                    if (requestId !== assessmentRequestSequence || String(patientRecordId) !== String(patientId)) return;
+                    applyAssessmentVitals(data.assessment || {});
+                })
+                .catch(function () {
+                    // Assessment details are optional; leave the prescription fields available for manual entry.
+                });
+
+            if (definition.type === "nutrition") {
+                var patientRoute = (window.PSYCH_ROUTES || {}).patientsShow || "/psychiatrist/patients";
+                apiFetch(patientRoute + "/" + encodeURIComponent(patientId))
+                    .then(function (data) {
+                        if (requestId !== assessmentRequestSequence || String(patientRecordId) !== String(patientId)) return;
+                        var allergy = assessmentValue(data.patient && data.patient.medical_history && data.patient.medical_history.food_allergies);
+                        var input = form.querySelector('[data-key="allergy"]');
+                        if (!input || input.value.trim()) return;
+                        input.value = allergy;
+                        values.allergy = allergy;
+                        allergyAutoValue = allergy || null;
+                    })
+                    .catch(function () {
+                        // Allergy details are optional; leave the field available for manual entry.
+                    });
+            }
+        }
+
         function setPatient(patient) {
             if (!patient || selectedPrescription) return;
+            if (String(patientRecordId) !== String(patient.id)) {
+                ["hwb", "vitals"].forEach(function (key) {
+                    var input = form.querySelector('[data-key="' + key + '"]');
+                    if (assessmentAutoValues[key] !== null) {
+                        values[key] = "";
+                        if (input) input.value = "";
+                    }
+                    assessmentAutoValues[key] = null;
+                });
+                if (allergyAutoValue !== null) {
+                    var allergyInput = form.querySelector('[data-key="allergy"]');
+                    values.allergy = "";
+                    if (allergyInput) allergyInput.value = "";
+                }
+                allergyAutoValue = null;
+            }
             patientRecordId = patient.id;
             selectedPatientName = patient.name;
             values.name = patient.name || "";
@@ -423,6 +505,7 @@
             ageInput.value = values.age;
             form.querySelector('[data-key="sex"]').value = values.sex;
             suggestionsBox.hidden = true;
+            loadPatientAssessment(patient.id);
         }
 
         if (selectedPrescription) {
@@ -445,15 +528,7 @@
                 option.dataset.index = String(index);
                 option.textContent = patient.name + (patient.patient_id ? " (" + patient.patient_id + ")" : "");
                 option.addEventListener("click", function () {
-                    patientRecordId = patient.id;
-                    values.name = patient.name;
-                    values.age = patient.age == null ? "" : String(patient.age);
-                    values.sex = patient.sex || "";
-                    selectedPatientName = patient.name;
-                    nameInput.value = values.name;
-                    ageInput.value = values.age;
-                    form.querySelector('[data-key="sex"]').value = values.sex;
-                    suggestionsBox.hidden = true;
+                    setPatient(patient);
                     if (selectedPrescription) changedExistingPrescription = true;
                     setStatus("", false);
                 });
@@ -666,16 +741,24 @@
                 var fields = section.fields.filter(function (field) {
                     return section.id !== "about" || (field.key !== "name" && field.key !== "age");
                 }).map(printField).filter(Boolean).join("");
-                return '<section class="print-section"><h2><span>' + (index + 1) + "</span>" +
-                    esc(section.title) + "</h2><div class=\"print-fields\">" + fields + "</div></section>";
+                return '<div style="padding-top:20px;break-inside:avoid-page"><section class="print-section" style="margin-top:0;padding-top:12px"><h2><span>' + (index + 1) + "</span>" +
+                    esc(section.title) + "</h2><div class=\"print-fields\">" + fields + "</div></section></div>";
             }).join("");
             return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + esc(definition.title) +
                 '</title><style>@page{size:letter portrait;margin:.55in}*{box-sizing:border-box}body{margin:0;color:#172033;font:10pt/1.45 Arial,Helvetica,sans-serif}.print-header{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:2px solid #1e293b}.print-logo{width:54px;height:54px;object-fit:contain}.print-clinic{flex:1;text-align:center}.print-clinic h1{margin:0;font-size:17pt;letter-spacing:.02em;text-transform:uppercase}.print-clinic p{margin:3px 0 0;color:#52657e;font-size:9pt}.print-title{margin:18px 0 4px;font-size:16pt}.print-meta{margin:0 0 15px;color:#52657e;font-size:9pt}.print-section{margin:13px 0 0;padding:12px 14px;border:1px solid #dce5ef;border-radius:8px;break-inside:avoid-page}.print-section h2{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #e8edf3;font-size:11pt;break-after:avoid}.print-section h2 span{display:inline-grid;width:22px;height:22px;place-items:center;border-radius:50%;background:#eff5ff;color:#1d4ed8;font-size:9pt}.print-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}.print-field{min-width:0;break-inside:avoid}.print-field strong{display:block;margin-bottom:3px;color:#52657e;font-size:8pt;text-transform:uppercase;letter-spacing:.04em}.print-field>div{min-height:20px;padding:4px 7px;border:1px solid #dce5ef;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere}.print-field:has(textarea){} .print-wide{grid-column:1/-1;min-width:0;break-inside:avoid}.print-wide table{width:100%;border-collapse:collapse;font-size:8.5pt}.print-wide th,.print-wide td{padding:5px 6px;border:1px solid #dce5ef;text-align:left;vertical-align:top;overflow-wrap:anywhere}.print-wide th{background:#f3f6fa;color:#334155;font-size:8pt}.center{text-align:center!important}.print-note{grid-column:1/-1;padding:8px 10px;border-left:3px solid #2563eb;border-radius:0 5px 5px 0;background:#f1f6ff;white-space:pre-line;break-inside:avoid}.print-choices{display:flex;grid-column:1/-1;flex-wrap:wrap;gap:5px}.choice{display:inline-flex;align-items:flex-start;gap:4px;padding:4px 6px;border:1px solid #e3eaf2;border-radius:5px;font-size:8.5pt;break-inside:avoid}.box{flex:0 0 12px;font-size:11pt;line-height:1}.print-answer{grid-column:1/-1}.print-footer{margin-top:20px;padding-top:8px;border-top:1px solid #cbd5e1;color:#52657e;font-size:8pt}.print-signatures{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}.print-signatures div{padding-top:5px;border-top:1px solid #334155;text-align:center;font-size:8pt}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.print-section{box-shadow:none}}@media(max-width:600px){.print-fields{grid-template-columns:1fr}}</style></head><body>' +
-                '<header class="print-header">' + (logo ? '<img class="print-logo" src="' + attr(logo) + '" alt="">' : "") +
-                '<div class="print-clinic"><h1>' + esc(prescriber.clinic || "MB.EA Wellness Center") +
-                '</h1><p>' + esc(prescriber.clinic_sub || "Mental Health and Wellness Clinic") + "</p><p>Prescribed by " +
-                esc(prescriber.name || "") + (prescriber.license_no ? " · License No. " + esc(prescriber.license_no) : "") +
-                "</p></div></header><h1 class=\"print-title\">" + esc(definition.title) + "</h1><p class=\"print-meta\">Patient: " +
+                '<div style="display:flex;align-items:center;gap:12px;padding-bottom:8px"><div style="flex:0 0 64px">' +
+                (logo ? '<img src="' + attr(logo) + '" alt="MB.EA logo" style="width:64px;height:64px;object-fit:contain;border-radius:8px">' : "") +
+                '</div><div style="flex:1;text-align:center"><div style="font-size:19px;font-weight:900;text-transform:uppercase">' +
+                esc(prescriber.name || "—") + '</div><div style="font-size:13px;font-weight:700;margin-top:2px">Psychiatrist/Psychotherapist</div>' +
+                '<div style="font-size:11.5px;line-height:1.5">Diplomate of the Specialty Board of Philippine Psychiatry<br>Diplomate, Philippine Psychiatric Association<br>' +
+                esc(prescriber.clinic_email || prescriber.email || "") + '</div></div><div style="flex:0 0 90px;font-size:10px;font-weight:700;color:#16a34a;text-align:center">' +
+                esc(prescriber.clinic || "MB.EA Wellness Center") + '<br><span style="font-weight:400">Mental Health<br>Mental Health &amp; Wellness Clinic</span></div></div>' +
+                '<div style="font-size:12.5px;font-style:italic;margin:10px 0 8px;text-align:center">0905-071-3671</div>' +
+                '<div style="font-size:12px;text-align:center;margin-bottom:10px"><div style="font-size:12px;margin-bottom:2px">Hospital Affiliations:</div>' +
+                '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0 40px"><span style="width:46%">Remedios Trinidad Romualdez Hospital</span><span style="width:46%">Divine Word Hospital</span>' +
+                '<span style="width:46%">United Shalom Medical Center</span><span style="width:46%">Mother of Mercy Hospital</span>' +
+                '<span style="width:100%;text-align:center">ACE Medical Center (Room 433)</span></div></div>' +
+                '<div style="border-top:2px dashed #000;margin:8px 0"></div><h1 class=\"print-title\">' + esc(definition.title) + '</h1><p class="print-meta">Patient: ' +
                 esc(values.name || "—") + " · Age: " + esc(printValue(values.age)) + " · Sex: " + esc(printValue(values.sex)) +
                 " · Date: " + esc(date) + "</p>" + sections +
                 '<div class="print-signatures"><div>Doctor\'s signature</div><div>Patient\'s signature</div></div><footer class="print-footer">This prescription is general guidance and does not replace individual medical advice.</footer></body></html>';

@@ -100,37 +100,38 @@ $lifeCoaches = collect();
 
 <!-- Patient Detail Modal -->
 <div class="modal-overlay hidden" id="patient-detail-modal">
-  <div class="modal-box modal-box-xl">
-    <div class="modal-header">
-      <div style="display:flex;align-items:center;gap:12px;">
+  <div class="modal-box modal-box-xl patient-detail-shell">
+    <div class="modal-header patient-detail-header">
+      <div class="patient-detail-identity">
         <div class="patient-modal-avatar" id="pm-avatar">—</div>
-        <div>
+        <div class="patient-detail-heading">
+          <span class="patient-detail-kicker">Patient record</span>
           <h3 id="pm-name">Patient</h3>
-          <div style="font-size:13px;color:#64748b;margin-top:2px;" id="pm-sub">—</div>
+          <div class="patient-detail-id"><i data-feather="hash" aria-hidden="true"></i><span id="pm-sub">—</span></div>
         </div>
       </div>
-      <button class="modal-close" data-close="patient-detail-modal"><i data-feather="x"></i></button>
+      <button type="button" class="modal-close patient-detail-close" data-close="patient-detail-modal" aria-label="Close patient record"><i data-feather="x"></i></button>
     </div>
 
-    <div class="tab-bar" id="pm-tabs" style="padding:0 20px;">
-      <button type="button" class="tab-btn active" data-pm-tab="overview">Overview</button>
-      <button type="button" class="tab-btn" data-pm-tab="record">Patient Record</button>
-      <button type="button" class="tab-btn" data-pm-tab="clinical_notes">Clinical Notes</button>
-      <button type="button" class="tab-btn" data-pm-tab="medical">Medical History</button>
-      <button type="button" class="tab-btn" data-pm-tab="psychiatric">Personal History</button>
-      <button type="button" class="tab-btn" data-pm-tab="lifestyle">Lifestyle</button>
-      <button type="button" class="tab-btn" data-pm-tab="spiritual">Spiritual</button>
-      <button type="button" class="tab-btn" data-pm-tab="interventions">Interventions</button>
+    <div class="tab-bar patient-detail-tabs" id="pm-tabs" role="tablist" aria-label="Patient record sections">
+      <button type="button" class="tab-btn active" id="pm-tab-overview" role="tab" aria-selected="true" aria-controls="pm-panel-overview" data-pm-tab="overview"><i data-feather="layout" aria-hidden="true"></i><span>Overview</span></button>
+      <button type="button" class="tab-btn" id="pm-tab-record" role="tab" aria-label="Patient Record" aria-selected="false" aria-controls="pm-panel-record" data-pm-tab="record"><i data-feather="user" aria-hidden="true"></i><span>Record</span></button>
+      <button type="button" class="tab-btn" id="pm-tab-clinical_notes" role="tab" aria-label="Clinical Notes" aria-selected="false" aria-controls="pm-panel-clinical_notes" data-pm-tab="clinical_notes"><i data-feather="edit-3" aria-hidden="true"></i><span>Notes</span></button>
+      <button type="button" class="tab-btn" id="pm-tab-medical" role="tab" aria-selected="false" aria-controls="pm-panel-medical" data-pm-tab="medical"><i data-feather="heart" aria-hidden="true"></i><span>Medical</span></button>
+      <button type="button" class="tab-btn" id="pm-tab-psychiatric" role="tab" aria-label="Personal History" aria-selected="false" aria-controls="pm-panel-psychiatric" data-pm-tab="psychiatric"><i data-feather="activity" aria-hidden="true"></i><span>History</span></button>
+      <button type="button" class="tab-btn" id="pm-tab-lifestyle" role="tab" aria-selected="false" aria-controls="pm-panel-lifestyle" data-pm-tab="lifestyle"><i data-feather="trending-up" aria-hidden="true"></i><span>Lifestyle</span></button>
+      <button type="button" class="tab-btn" id="pm-tab-spiritual" role="tab" aria-selected="false" aria-controls="pm-panel-spiritual" data-pm-tab="spiritual"><i data-feather="sun" aria-hidden="true"></i><span>Spiritual</span></button>
+      <button type="button" class="tab-btn" id="pm-tab-interventions" role="tab" aria-label="Therapeutic Interventions" aria-selected="false" aria-controls="pm-panel-interventions" data-pm-tab="interventions"><i data-feather="clipboard" aria-hidden="true"></i><span>Care Plan</span></button>
     </div>
 
-    <div class="modal-body" style="max-height:65vh;overflow-y:auto;">
+    <div class="modal-body patient-detail-body">
       <div class="pm-loading-skeleton hidden" id="pm-loading-skeleton" role="status" aria-label="Loading patient details">
         <span class="sr-only">Loading patient details</span>
         <x-skeleton type="cards" :rows="4" />
       </div>
 
       <!-- Overview -->
-      <div class="pm-tab-panel active" data-pm-panel="overview">
+      <div class="pm-tab-panel active" id="pm-panel-overview" role="tabpanel" aria-labelledby="pm-tab-overview" data-pm-panel="overview" tabindex="0">
         <div class="pm-info-grid">
           <div class="pm-info-block">
             <div class="pm-info-label">Patient ID</div>
@@ -197,7 +198,7 @@ $lifeCoaches = collect();
       </div>
 
       <!-- Patient Record -->
-      <div class="pm-tab-panel" data-pm-panel="record">
+      <div class="pm-tab-panel" id="pm-panel-record" role="tabpanel" aria-labelledby="pm-tab-record" data-pm-panel="record" tabindex="0">
         <div class="pm-form-intro">
           <h4>Patient Record</h4>
           <p>Demographic details and primary consultation information.</p>
@@ -274,12 +275,12 @@ $lifeCoaches = collect();
       </div>
 
       <!-- Medical History -->
-      <div class="pm-tab-panel" data-pm-panel="clinical_notes">
+      <div class="pm-tab-panel" id="pm-panel-clinical_notes" role="tabpanel" aria-labelledby="pm-tab-clinical_notes" data-pm-panel="clinical_notes" tabindex="0">
         <x-forms.clinical-notes />
       </div>
 
       <!-- Medical History -->
-      <div class="pm-tab-panel" data-pm-panel="medical">
+      <div class="pm-tab-panel" id="pm-panel-medical" role="tabpanel" aria-labelledby="pm-tab-medical" data-pm-panel="medical" tabindex="0">
         <div class="pm-form-intro">
           <h4>Medical History</h4>
           <p>Review relevant personal and family medical conditions.</p>
@@ -330,6 +331,10 @@ $lifeCoaches = collect();
         <div class="field-group">
           <label class="field-label">Current Medications</label>
           <textarea class="field-textarea" id="mh-current_medications" rows="2"></textarea>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="mh-food_allergies">Food Allergies or Intolerances</label>
+          <textarea class="field-textarea" id="mh-food_allergies" rows="2" placeholder="List known food allergies or intolerances"></textarea>
         </div>
 
         <div class="pm-section-label pm-form-section-title">Family History</div>
@@ -383,7 +388,7 @@ $lifeCoaches = collect();
       </div>
 
       <!-- Psychiatric History -->
-      <div class="pm-tab-panel" data-pm-panel="psychiatric">
+      <div class="pm-tab-panel" id="pm-panel-psychiatric" role="tabpanel" aria-labelledby="pm-tab-psychiatric" data-pm-panel="psychiatric" tabindex="0">
         <div class="pm-form-intro">
           <h4>Personal History</h4>
           <p>Document mental health history and relevant life experiences.</p>
@@ -446,7 +451,7 @@ $lifeCoaches = collect();
       </div>
 
       <!-- Lifestyle Assessment -->
-      <div class="pm-tab-panel" data-pm-panel="lifestyle">
+      <div class="pm-tab-panel" id="pm-panel-lifestyle" role="tabpanel" aria-labelledby="pm-tab-lifestyle" data-pm-panel="lifestyle" tabindex="0">
         <div class="pm-form-intro">
           <h4>Lifestyle Related Behaviors</h4>
           <p>Review wellness habits, mental health screening, and motivation for change.</p>
@@ -610,7 +615,7 @@ $lifeCoaches = collect();
       </div>
 
       <!-- Spiritual Intake -->
-      <div class="pm-tab-panel" data-pm-panel="spiritual">
+      <div class="pm-tab-panel" id="pm-panel-spiritual" role="tabpanel" aria-labelledby="pm-tab-spiritual" data-pm-panel="spiritual" tabindex="0">
         @foreach ([
         'Religious Background - Childhood' => [
         'religious_background_childhood_christian' => 'Christian',
@@ -762,7 +767,7 @@ $lifeCoaches = collect();
       </div>
 
       <!-- Therapeutic Interventions -->
-      <div class="pm-tab-panel" data-pm-panel="interventions">
+      <div class="pm-tab-panel" id="pm-panel-interventions" role="tabpanel" aria-labelledby="pm-tab-interventions" data-pm-panel="interventions" tabindex="0">
         <div class="pm-form-intro">
           <h4>Therapeutic Interventions</h4>
           <p>Document planned and ongoing care approaches.</p>
@@ -788,9 +793,6 @@ $lifeCoaches = collect();
         </div>
       </div>
 
-    </div>
-    <div class="modal-footer">
-      <button class="btn-outline" data-close="patient-detail-modal">Close</button>
     </div>
   </div>
 </div>

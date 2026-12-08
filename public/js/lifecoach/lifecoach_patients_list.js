@@ -796,7 +796,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var condHtml =
       '<div class="intake-field intake-field--full"><label class="intake-field-label">Conditions</label><div class="intake-readonly">' + tags(intake.conditions) + '</div></div>' +
-      row('Current Medications', intake.medications);
+      row('Current Medications', intake.medications) +
+      row('Food Allergies or Intolerances', intake.food_allergies);
     var medicalHtml = section('Medical History', condHtml);
 
     var famHtml = '<div class="intake-field intake-field--full"><label class="intake-field-label">Family History</label><div class="intake-readonly">' + tags(intake.family) + '</div></div>';

@@ -25,7 +25,7 @@
         '<td>' + typeBadge + '</td>' +
         '<td>' + statBadge + '</td>' +
         '<td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + (c.notes || '') + '">' + (c.notes || '—') + '</td>' +
-        '<td><button class="btn-outline-sm" onclick="editConsult(' + c.id + ')">Edit</button></td>';
+        '<td class="consultation-actions-cell"><button class="btn-outline-sm" onclick="editConsult(' + c.id + ')">Edit</button></td>';
       tbody.appendChild(tr);
     });
   }

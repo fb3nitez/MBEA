@@ -1,5 +1,7 @@
 @php
   $form = $prescription->form_data ?? [];
+  $prescriber = $prescriber ?? $prescription->prescriber;
+  $clinicLogo = $clinicLogo ?? asset('assets/mbea_logo.png');
   $hasChoice = static fn (string $key, string $choice): bool => in_array($choice, (array) ($form[$key] ?? []), true);
   $cell = static fn (string $key, int $row, int $column): mixed => data_get($form, "{$key}.{$row}.{$column}");
   $exerciseGoals = [
@@ -91,13 +93,28 @@
   <style>
     @page { size: letter; margin: 1in; }
     * { box-sizing: border-box; }
-    body { color: #111; font: 9pt/1.25 "DejaVu Sans", sans-serif; }
+    body { color: #111; font: 9pt/1.25 Arial, Helvetica, sans-serif; }
     h1 { font-size: 17pt; margin: 0 0 3pt; }
     h2 { font-size: 11pt; margin: 11pt 0 4pt; page-break-after: avoid; }
     p { margin: 3pt 0; }
     table { border-collapse: collapse; margin: 4pt 0; width: 100%; }
     th, td { border: 1px solid #444; padding: 4pt; text-align: left; vertical-align: top; }
     th { font-weight: bold; }
+    .rx-letterhead { display: flex; align-items: center; gap: 12px; }
+    .rx-letterhead-logo { flex: 0 0 64px; width: 64px; height: 64px; object-fit: contain; border-radius: 8px; }
+    .rx-letterhead-main { flex: 1; text-align: center; }
+    .rx-letterhead-name { font-size: 19px; font-weight: 900; text-transform: uppercase; }
+    .rx-letterhead-role { margin-top: 2px; font-size: 13px; font-weight: 700; }
+    .rx-letterhead-credentials { font-size: 11.5px; line-height: 1.5; }
+    .rx-letterhead-clinic { flex: 0 0 90px; color: #16a34a; font-size: 10px; font-weight: 700; text-align: center; }
+    .rx-letterhead-clinic span { font-weight: 400; }
+    .rx-contact { margin: 10px 0 8px; font-size: 12.5px; font-style: italic; text-align: center; }
+    .rx-affiliations { margin-bottom: 10px; font-size: 12px; text-align: center; }
+    .rx-affiliations-title { margin-bottom: 2px; font-size: 12px; }
+    .rx-affiliations-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 40px; }
+    .rx-affiliations-list span { width: 46%; }
+    .rx-affiliations-list span:last-child { width: 100%; text-align: center; }
+    .rx-letterhead-divider { margin: 8px 0; border-top: 2px dashed #000; }
     .clinic-date { border-bottom: 1px solid #444; margin-bottom: 8pt; padding-bottom: 5pt; }
     .box { border: 1px solid #111; display: inline-block; font-size: 7pt; height: 9pt; line-height: 8pt; margin-right: 3pt; text-align: center; vertical-align: -1pt; width: 9pt; }
     .choice { display: inline-block; margin: 1pt 7pt 1pt 0; }
@@ -111,8 +128,34 @@
   </style>
 </head>
 <body>
+  <div class="rx-letterhead">
+    <img class="rx-letterhead-logo" src="{{ $clinicLogo }}" alt="MB.EA logo">
+    <div class="rx-letterhead-main">
+      <div class="rx-letterhead-name">{{ $prescriber->name ?? $prescriberName }}</div>
+      <div class="rx-letterhead-role">Psychiatrist/Psychotherapist</div>
+      <div class="rx-letterhead-credentials">
+        Diplomate of the Specialty Board of Philippine Psychiatry<br>
+        Diplomate, Philippine Psychiatric Association<br>
+        {{ $prescriber->clinic_email ?? $prescriber->email ?? '' }}
+      </div>
+    </div>
+    <div class="rx-letterhead-clinic">
+      MB.EA Wellness Center<br>
+      <span>Mental Health<br>Mental Health &amp; Wellness Clinic</span>
+    </div>
+  </div>
+  <div class="rx-contact">0905-071-3671</div>
+  <div class="rx-affiliations">
+    <div class="rx-affiliations-title">Hospital Affiliations:</div>
+    <div class="rx-affiliations-list">
+      <span>Remedios Trinidad Romualdez Hospital</span><span>Divine Word Hospital</span>
+      <span>United Shalom Medical Center</span><span>Mother of Mercy Hospital</span>
+      <span>ACE Medical Center (Room 433)</span>
+    </div>
+  </div>
+  <div class="rx-letterhead-divider"></div>
   <h1>{{ ucfirst($prescription->type) }} Prescription</h1>
-  <p class="clinic-date">Lifestyle Medicine Clinic | Prescribed by: {{ $prescriberName }} | Date: {{ $prescription->prescription_date->format('m / d / Y') }}</p>
+  <p class="clinic-date">Patient: {{ $prescription->patient_name }} | Age: {{ $prescription->patient_age ?? '—' }} | Sex: {{ $prescription->patient_sex ?? '—' }} | Date: {{ $prescription->prescription_date->format('m / d / Y') }}</p>
 
   @if ($prescription->type === 'exercise')
     <h2>1. About You</h2>

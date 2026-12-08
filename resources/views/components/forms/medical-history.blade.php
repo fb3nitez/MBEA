@@ -90,6 +90,14 @@
         </label>
         <textarea name="currentMedications" rows="4" placeholder="List all current medications, including dosage" class="textarea textarea-bordered w-full"></textarea>
     </div>
+
+    <div class="form-control mt-4">
+        <label class="label" for="food-allergies">
+            <span class="label-text">Food Allergies or Intolerances</span>
+        </label>
+        <textarea name="foodAllergies" id="food-allergies" rows="3" maxlength="2000"
+            placeholder="List any food allergies or intolerances, or enter None" class="textarea textarea-bordered w-full"></textarea>
+    </div>
 </div>
 
 <div class="divider"></div>

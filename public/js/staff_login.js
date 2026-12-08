@@ -28,9 +28,18 @@ document.addEventListener("DOMContentLoaded", function () {
     var loadingCircle       = document.getElementById("loading-circle");
     var loadingRoleIconSpin = document.getElementById("loading-role-icon-spinner");
     var loadingTextWrap     = document.getElementById("loading-text");
+    var loadingLabel        = document.getElementById("loading-label");
     var loadingRoleName     = document.getElementById("loading-role-name");
+    var mismatchOverlay     = document.getElementById("mismatch-overlay");
+    var mismatchSelected    = document.getElementById("mismatch-selected");
+    var mismatchActual      = document.getElementById("mismatch-actual");
+    var mismatchCorrectLbl  = document.getElementById("mismatch-correct-label");
+    var mismatchYes         = document.getElementById("mismatch-yes");
+    var mismatchNo          = document.getElementById("mismatch-no");
 
     var currentRole = "Psychiatrist";
+    var pendingRoleChallenge = null;
+    var pendingActualRole = null;
 
     // ── Helpers ──────────────────────────────────────────────
     function show(el) { if (el) el.classList.remove("hidden"); }
@@ -151,6 +160,7 @@ document.addEventListener("DOMContentLoaded", function () {
         show(loadingScreen);
         hide(loadingTextWrap);
 
+        if (loadingLabel) loadingLabel.textContent = "Verifying credentials";
         var isCoach = role === "Life Coach";
         if (loadingCircle) loadingCircle.className = "loading-circle " + (isCoach ? "green-role" : "blue-role");
         if (loadingRoleIconSpin) loadingRoleIconSpin.setAttribute("data-feather", isCoach ? "heart" : "cpu");
@@ -163,8 +173,103 @@ document.addEventListener("DOMContentLoaded", function () {
         show(loadingTextWrap);
     }
 
-    // ── Submit once; the server routes to the user's assigned role ──
-    function doRealLogin(email, role) {
+    function showLoadingStage(label) {
+        if (loadingLabel) loadingLabel.textContent = label;
+    }
+
+    function resetLoginForm() {
+        hide(loadingScreen);
+        if (btnSubmit) {
+            btnSubmit.disabled = false;
+            btnSubmit.classList.remove("is-loading");
+        }
+        if (submitText) submitText.textContent = "Sign In";
+    }
+
+    function showRoleMismatch(result) {
+        pendingRoleChallenge = result.challenge;
+        pendingActualRole = result.actual_role;
+        if (mismatchSelected) mismatchSelected.textContent = result.selected_role;
+        if (mismatchActual) mismatchActual.textContent = result.actual_role;
+        if (mismatchCorrectLbl) mismatchCorrectLbl.textContent = result.actual_role;
+        resetLoginForm();
+        show(mismatchOverlay);
+        reIcons();
+    }
+
+    async function confirmRoleAndSignIn() {
+        if (!pendingRoleChallenge) return;
+
+        hide(mismatchOverlay);
+        showLoading(pendingActualRole);
+        showLoadingStage("Signing in");
+        if (mismatchYes) mismatchYes.disabled = true;
+
+        try {
+            var token = loginForm.querySelector('input[name="_token"]').value;
+            var response = await fetch(loginForm.dataset.confirmUrl, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ _token: token, challenge: pendingRoleChallenge })
+            });
+            var result = await response.json().catch(function () { return {}; });
+
+            if (!response.ok || !result.redirect) {
+                resetLoginForm();
+                pendingRoleChallenge = null;
+                showError(result.message || "Role confirmation expired. Please sign in again.");
+                return;
+            }
+
+            window.location.assign(result.redirect);
+        } catch (error) {
+            resetLoginForm();
+            showError("Unable to complete sign-in. Please try again.");
+        } finally {
+            if (mismatchYes) mismatchYes.disabled = false;
+        }
+    }
+
+    async function cancelRoleConfirmation() {
+        if (mismatchNo) mismatchNo.disabled = true;
+        var cancellationFailed = false;
+
+        try {
+            var token = loginForm.querySelector('input[name="_token"]').value;
+            await fetch(loginForm.dataset.cancelUrl, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ _token: token })
+            });
+        } catch (error) {
+            cancellationFailed = true;
+        } finally {
+            pendingRoleChallenge = null;
+            hide(mismatchOverlay);
+            if (passwordInput) passwordInput.value = "";
+            resetLoginForm();
+            showError(cancellationFailed
+                ? "Sign-in was not completed. Refresh the page before trying again."
+                : "Sign-in cancelled. Select the correct role and try again.");
+            if (mismatchNo) mismatchNo.disabled = false;
+        }
+    }
+
+    if (mismatchYes) mismatchYes.addEventListener("click", confirmRoleAndSignIn);
+    if (mismatchNo) mismatchNo.addEventListener("click", cancelRoleConfirmation);
+
+    // ── Verify once; require confirmation when the selected role differs ──
+    async function doRealLogin(email, role) {
         if (submitText) submitText.textContent = "Signing in...";
 
         if (rememberCheck && rememberCheck.checked) {
@@ -172,9 +277,42 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         showLoading(role);
-        requestAnimationFrame(function () {
-            loginForm.submit();
-        });
+
+        try {
+            var response = await fetch(loginForm.action, {
+                method: loginForm.method.toUpperCase(),
+                body: new FormData(loginForm),
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
+            var result = await response.json().catch(function () { return {}; });
+
+            if (!response.ok) {
+                resetLoginForm();
+                showError(response.status === 419
+                    ? "Your session expired. Refresh the page and try signing in again."
+                    : (result.message || (result.errors && result.errors.email && result.errors.email[0]) || "Unable to sign in. Please try again."));
+                return;
+            }
+
+            if (result.role_mismatch) {
+                showRoleMismatch(result);
+                return;
+            }
+
+            if (!result.redirect) {
+                throw new Error("The login response did not include a destination.");
+            }
+
+            showLoadingStage("Signing in");
+            window.location.assign(result.redirect);
+        } catch (error) {
+            resetLoginForm();
+            showError("Unable to reach the sign-in service. Check your connection and try again.");
+        }
     }
 
     if (loginForm) {

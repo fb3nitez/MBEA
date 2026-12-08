@@ -26,10 +26,15 @@ function buildPatients(list) {
 
 function switchPmTab(tab) {
   qsa('#pm-tabs .tab-btn').forEach(function (btn) {
-    btn.classList.toggle('active', btn.getAttribute('data-pm-tab') === tab);
+    var selected = btn.getAttribute('data-pm-tab') === tab;
+    btn.classList.toggle('active', selected);
+    btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+    btn.tabIndex = selected ? 0 : -1;
   });
   qsa('.pm-tab-panel').forEach(function (panel) {
-    panel.classList.toggle('active', panel.getAttribute('data-pm-panel') === tab);
+    var selected = panel.getAttribute('data-pm-panel') === tab;
+    panel.classList.toggle('active', selected);
+    panel.hidden = !selected;
   });
 }
 
@@ -82,6 +87,7 @@ function populatePatientModal(p) {
   setVal('mh-cancer_specify', mh.cancer_specify);
   setVal('mh-other_medical_specify', mh.other_medical_specify);
   setVal('mh-current_medications', mh.current_medications);
+  setVal('mh-food_allergies', mh.food_allergies);
   setVal('mh-family_cancer_type', mh.family_cancer_type);
   setVal('mh-family_cancer_relation', mh.family_cancer_relation);
   setVal('mh-family_psychiatric_relation', mh.family_psychiatric_relation);
@@ -221,6 +227,23 @@ document.addEventListener('click', function (e) {
   var btn = e.target.closest('[data-pm-tab]');
   if (!btn) return;
   switchPmTab(btn.getAttribute('data-pm-tab'));
+});
+
+var patientModalTabs = document.getElementById('pm-tabs');
+if (patientModalTabs) patientModalTabs.addEventListener('keydown', function (e) {
+  var current = e.target.closest('[data-pm-tab]');
+  if (!current) return;
+  var tabs = Array.from(patientModalTabs.querySelectorAll('[data-pm-tab]'));
+  var index = tabs.indexOf(current);
+  var nextIndex = e.key === 'ArrowRight' ? (index + 1) % tabs.length
+    : e.key === 'ArrowLeft' ? (index - 1 + tabs.length) % tabs.length
+      : e.key === 'Home' ? 0
+        : e.key === 'End' ? tabs.length - 1
+          : -1;
+  if (nextIndex < 0) return;
+  e.preventDefault();
+  switchPmTab(tabs[nextIndex].getAttribute('data-pm-tab'));
+  tabs[nextIndex].focus();
 });
 
 document.addEventListener('change', function (e) {
@@ -442,6 +465,7 @@ function collectMedicalHistory() {
   data.cancer_specify = getVal('mh-cancer_specify');
   data.other_medical_specify = getVal('mh-other_medical_specify');
   data.current_medications = getVal('mh-current_medications');
+  data.food_allergies = getVal('mh-food_allergies');
   data.family_cancer_type = getVal('mh-family_cancer_type');
   data.family_cancer_relation = getVal('mh-family_cancer_relation');
   data.family_psychiatric_relation = getVal('mh-family_psychiatric_relation');

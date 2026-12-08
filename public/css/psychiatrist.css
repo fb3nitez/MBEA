@@ -636,6 +636,58 @@ a.nav-item {
     color: var(--blue-600);
 }
 
+.consultations-table {
+    table-layout: fixed;
+}
+
+.consultations-table th:nth-child(1) { width: 23%; }
+.consultations-table th:nth-child(2) { width: 14%; }
+.consultations-table th:nth-child(3) { width: 11%; }
+.consultations-table th:nth-child(4) { width: 11%; }
+.consultations-table th:nth-child(5) { width: 13%; }
+.consultations-table th:nth-child(6) { width: 14%; }
+.consultations-table th:nth-child(7) { width: 14%; }
+
+.consultations-table .consultation-actions-heading,
+.consultations-table .consultation-actions-cell {
+    text-align: left;
+}
+
+.consultations-table .consultation-actions-heading,
+.consultations-table .consultation-actions-cell {
+    padding-left: 16px;
+}
+
+.consultations-table .consultation-actions-cell .btn-outline-sm {
+    display: inline-flex;
+    min-width: 58px;
+    justify-content: center;
+}
+
+.consultations-table td:nth-child(6) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#section-life-coaches .lc-coach-table th.lc-table-action-heading,
+#section-life-coaches .lc-coach-table td.lc-table-action {
+    text-align: left;
+}
+
+#section-life-coaches .lc-coach-table .lc-table-action .btn-outline-sm {
+    width: 58px;
+    min-width: 58px;
+    height: 25.2px;
+    padding: 5px 12px;
+    color: var(--text-700);
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: normal;
+    text-decoration: none;
+}
+
 /* ---- BADGES ---- */
 .badge {
     display: inline-flex;
@@ -2247,21 +2299,45 @@ a.nav-item {
     background: var(--white);
     box-shadow: var(--shadow-lg);
     transform: translateY(0) scale(1);
-    transition: transform 0.18s ease;
+    transition: opacity 0.16s ease, transform 0.18s ease;
     animation: template-choice-slide-in 0.2s ease both;
 }
 
 .template-choice-closing .template-choice-modal {
-    transform: translateY(8px) scale(0.98);
+    animation: template-choice-panel-out 0.16s ease-in both;
 }
 
 @keyframes template-choice-fade-in {
     from {
         opacity: 0;
+        opacity: 0;
     }
 
     to {
         opacity: 1;
+        opacity: 1;
+    }
+}
+
+@keyframes template-choice-panel-out {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(6px) scale(.99);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .template-choice-overlay.template-choice-enter,
+    .template-choice-overlay.template-choice-closing,
+    .template-choice-modal,
+    .template-choice-closing .template-choice-modal {
+        animation-duration: .01ms;
+        transition-duration: .01ms;
     }
 }
 
@@ -3082,6 +3158,53 @@ a.nav-item {
     justify-content: flex-end;
 }
 
+/* Apply the same entrance and exit motion to every psychiatrist dialog. */
+.modal-overlay:not(.hidden):not(.is-closing) {
+    animation: psychiatrist-modal-overlay-in 180ms ease-out both;
+}
+
+.modal-overlay:not(.hidden):not(.is-closing) .modal-box {
+    animation: psychiatrist-modal-panel-in 200ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.modal-overlay.is-closing {
+    pointer-events: none;
+    animation: psychiatrist-modal-overlay-out 160ms ease-in both;
+}
+
+.modal-overlay.is-closing .modal-box {
+    animation: psychiatrist-modal-panel-out 160ms ease-in both;
+}
+
+@keyframes psychiatrist-modal-overlay-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes psychiatrist-modal-panel-in {
+    from { opacity: 0; transform: translateY(7px) scale(.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes psychiatrist-modal-overlay-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes psychiatrist-modal-panel-out {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(4px) scale(.995); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal-overlay:not(.hidden):not(.is-closing),
+    .modal-overlay:not(.hidden):not(.is-closing) .modal-box,
+    .modal-overlay.is-closing,
+    .modal-overlay.is-closing .modal-box {
+        animation-duration: .01ms;
+    }
+}
+
 .modal-grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -3348,6 +3471,15 @@ a.nav-item {
 
 #patient-detail-modal .pm-coach-controls .btn-blue {
     min-height: 38px;
+}
+
+#patient-detail-modal .pm-coach-controls .field-group {
+    margin-bottom: 0;
+}
+
+#patient-detail-modal .pm-coach-controls .btn-blue {
+    align-self: end;
+    min-height: 40px;
 }
 
 #patient-detail-modal .pm-overview-actions {
@@ -5723,7 +5855,7 @@ a.psych-page-btn:hover {
 /* ---- TEMPLATE MANAGEMENT ---- */
 .lc-management-alert{margin-bottom:16px;padding:11px 14px;border:1px solid var(--green-200,#bbf7d0);border-radius:var(--radius-sm);background:var(--green-50);color:var(--green-700);font-size:13px}.lc-management-header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:18px}.lc-management-header h2{margin:2px 0 4px;color:var(--text-900);font-size:22px}.lc-management-subtitle{margin:0;color:var(--text-500);font-size:13px}.lc-management-header .eyebrow{margin:0;color:var(--blue-600);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.lc-management-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,28cqw,390px);gap:20px;align-items:start}.lc-coach-list,.lc-coach-form-card{min-width:0}.lc-coach-form-card{position:sticky;top:16px}.lc-management-count{color:var(--text-500);font-size:12px}.lc-coach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px}.lc-coach-card{display:flex;gap:12px;min-width:0;min-height:126px;padding:14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--white);transition:border-color .15s,box-shadow .15s}.lc-coach-card:hover{border-color:var(--blue-200);box-shadow:var(--shadow-sm)}.lc-coach-avatar{display:flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:var(--blue-50);color:var(--blue-700);font-size:14px;font-weight:700}.lc-coach-card-body{min-width:0;flex:1}.lc-coach-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.lc-coach-card h3{margin:0;color:var(--text-900);font-size:14px}.lc-coach-status{display:block;margin-top:3px;color:var(--green-600);font-size:11px}.lc-coach-email,.lc-coach-phone,.lc-coach-bio{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lc-coach-email{margin-top:10px;color:var(--blue-600);font-size:12px}.lc-coach-phone,.lc-coach-bio{margin:4px 0 0;color:var(--text-500);font-size:12px}.lc-coach-bio{white-space:normal;line-height:1.4}.lc-management-empty{grid-column:1/-1;display:grid;justify-items:center;gap:6px;padding:42px 20px;color:var(--text-500);text-align:center}.lc-management-empty svg{width:24px;height:24px;color:var(--blue-600)}.lc-management-empty strong{color:var(--text-700)}.lc-management-form{display:flex;flex-direction:column;gap:14px;padding:18px}.lc-management-password-heading{padding-top:4px;border-top:1px solid var(--border);color:var(--text-700);font-size:12px;font-weight:700}.lc-management-submit{width:100%;justify-content:center}.lc-management-error{display:block;margin-top:4px;color:var(--red-600);font-size:11px}@media(max-width:1100px){.lc-management-layout{grid-template-columns:minmax(0,1fr) 300px}.lc-coach-grid{grid-template-columns:1fr}}@media(max-width:768px){.lc-management-header{align-items:stretch;flex-direction:column;gap:12px}.lc-management-header .btn-blue{align-self:flex-start}.lc-management-layout{grid-template-columns:1fr}.lc-coach-form-card{position:static}.lc-coach-grid{grid-template-columns:1fr;padding:12px}.lc-coach-card{padding:12px}}
 .lc-management-layout{display:flex;flex-direction:column;gap:20px}.lc-coach-list{width:100%}.lc-coach-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.lc-coach-form-card{width:min(760px,100%);align-self:center;position:static}.lc-management-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}.lc-management-form .field-group:nth-of-type(4),.lc-management-password-heading,.lc-management-submit{grid-column:1/-1}.lc-management-password-heading{margin-top:2px}.lc-management-form .field-group:nth-of-type(5),.lc-management-form .field-group:nth-of-type(6){min-width:0}@media(max-width:1100px){.lc-coach-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:768px){.lc-coach-grid{grid-template-columns:1fr}.lc-management-form{display:flex;flex-direction:column}.lc-coach-form-card{width:100%}}
-.lc-management-layout{display:block}.lc-coach-list{margin:0}.lc-coach-table-wrap{overflow-x:auto}.lc-coach-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}.lc-coach-table th{padding:11px 16px;border-bottom:1px solid var(--border);background:#f8fafc;color:var(--text-500);font-size:11px;font-weight:700;text-align:left;text-transform:uppercase;letter-spacing:.04em}.lc-coach-table td{padding:13px 16px;border-bottom:1px solid var(--border);color:var(--text-700);vertical-align:middle}.lc-coach-table tr:last-child td{border-bottom:0}.lc-coach-table tbody tr:hover{background:#f8fafc}.lc-coach-table th:nth-child(1){width:25%}.lc-coach-table th:nth-child(2){width:22%}.lc-coach-table th:nth-child(3){width:16%}.lc-coach-table th:nth-child(4){width:27%}.lc-coach-table th:nth-child(5){width:10%;text-align:right}.lc-coach-table td a{color:var(--blue-600)}.lc-coach-table .lc-table-action{text-align:right}.lc-table-person{display:flex;align-items:center;gap:10px;min-width:0}.lc-table-person>span:last-child{display:flex;min-width:0;flex-direction:column;gap:2px}.lc-table-person strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-900)}.lc-table-person small{color:var(--green-600);font-size:11px}.lc-table-bio{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lc-coach-modal{z-index:700}.lc-coach-modal .lc-coach-form-card{width:min(700px,calc(100vw - 32px));max-height:92vh;overflow-y:auto;margin:0}.lc-coach-modal .lc-management-form{padding:20px}.lc-coach-modal .modal-close{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;background:transparent;color:var(--text-500);cursor:pointer}.lc-coach-modal .modal-close:hover{background:var(--blue-50);color:var(--blue-700)}@media(max-width:768px){.lc-coach-table th:nth-child(3),.lc-coach-table td:nth-child(3),.lc-coach-table th:nth-child(4),.lc-coach-table td:nth-child(4){display:none}.lc-coach-table th:nth-child(1){width:55%}.lc-coach-table th:nth-child(2){width:30%}.lc-coach-table th:nth-child(5){width:15%}.lc-coach-table td,.lc-coach-table th{padding:11px 12px}.lc-coach-modal .lc-coach-form-card{width:calc(100vw - 20px)}}
+.lc-management-layout{display:block}.lc-coach-list{margin:0}.lc-coach-table-wrap{overflow-x:auto}.lc-coach-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}.lc-coach-table th{padding:11px 16px;border-bottom:1px solid var(--border);background:#f8fafc;color:var(--text-500);font-size:11px;font-weight:700;text-align:left;text-transform:uppercase;letter-spacing:.04em}.lc-coach-table td{padding:13px 16px;border-bottom:1px solid var(--border);color:var(--text-700);vertical-align:middle}.lc-coach-table tr:last-child td{border-bottom:0}.lc-coach-table tbody tr:hover{background:#f8fafc}.lc-coach-table th:nth-child(1){width:24%}.lc-coach-table th:nth-child(2){width:23%}.lc-coach-table th:nth-child(3){width:15%}.lc-coach-table th:nth-child(4){width:26%}.lc-coach-table th:nth-child(5){width:12%}.lc-coach-table .lc-table-action-heading,.lc-coach-table .lc-table-action{text-align:right}.lc-coach-table .lc-table-action .btn-outline-sm{display:inline-flex;min-width:64px;align-items:center;justify-content:center}.lc-coach-table td a{color:var(--blue-600)}.lc-table-person{display:flex;align-items:center;gap:10px;min-width:0}.lc-table-person>span:last-child{display:flex;min-width:0;flex-direction:column;gap:2px}.lc-table-person strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-900)}.lc-table-person small{color:var(--green-600);font-size:11px}.lc-table-bio{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lc-coach-modal{z-index:700}.lc-coach-modal .lc-coach-form-card{width:min(700px,calc(100vw - 32px));max-height:92vh;overflow-y:auto;margin:0}.lc-coach-modal .lc-management-form{padding:20px}.lc-coach-modal .modal-close{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;background:transparent;color:var(--text-500);cursor:pointer}.lc-coach-modal .modal-close:hover{background:var(--blue-50);color:var(--blue-700)}@media(max-width:768px){.lc-coach-table th:nth-child(3),.lc-coach-table td:nth-child(3),.lc-coach-table th:nth-child(4),.lc-coach-table td:nth-child(4){display:none}.lc-coach-table th:nth-child(1){width:55%}.lc-coach-table th:nth-child(2){width:30%}.lc-coach-table th:nth-child(5){width:15%}.lc-coach-table td,.lc-coach-table th{padding:11px 12px}.lc-coach-modal .lc-coach-form-card{width:calc(100vw - 20px)}}
 .template-manage-head {
     display: flex;
     justify-content: flex-end;
@@ -9193,4 +9325,589 @@ a.psych-page-btn:hover {
     ::view-transition-new(root) {
         animation-duration: .01ms !important;
     }
+}
+
+/* ---- PATIENT CHART WORKSPACE ---- */
+#patient-detail-modal {
+    padding: clamp(10px, 2vw, 28px);
+    background: rgba(15, 23, 42, .58);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+}
+
+#patient-detail-modal .patient-detail-shell {
+    width: min(1240px, 96vw);
+    max-width: 1240px;
+    height: min(900px, 92dvh);
+    max-height: 92dvh;
+    overflow: hidden;
+    border: 1px solid rgba(226, 232, 240, .9);
+    border-radius: 20px;
+    box-shadow: 0 32px 90px rgba(15, 23, 42, .28);
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    background: #f5f8fc;
+}
+
+#patient-detail-modal .patient-detail-header {
+    min-height: 92px;
+    padding: 18px 26px;
+    border-bottom: 1px solid #e8edf4;
+    background: #fff;
+}
+
+#patient-detail-modal .patient-detail-identity {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 15px;
+}
+
+#patient-detail-modal .patient-modal-avatar {
+    width: 54px;
+    height: 54px;
+    border: 3px solid #eaf1ff;
+    border-radius: 17px;
+    background: linear-gradient(145deg, #3478ed, #2158c7);
+    box-shadow: 0 5px 14px rgba(37, 99, 235, .2);
+    font-size: 15px;
+}
+
+#patient-detail-modal .patient-detail-heading {
+    min-width: 0;
+}
+
+#patient-detail-modal .patient-detail-kicker {
+    display: block;
+    margin-bottom: 3px;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+#patient-detail-modal .patient-detail-header h3 {
+    overflow: hidden;
+    margin: 0;
+    color: #162238;
+    font-size: 18px;
+    font-weight: 750;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#patient-detail-modal .patient-detail-id {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 3px;
+    color: #718198;
+    font-size: 12px;
+}
+
+#patient-detail-modal .patient-detail-id svg {
+    width: 12px;
+    height: 12px;
+}
+
+#patient-detail-modal .patient-detail-close {
+    width: 38px;
+    height: 38px;
+    justify-content: center;
+    border: 1px solid #e5ebf2;
+    background: #fff;
+}
+
+#patient-detail-modal .patient-detail-tabs {
+    display: flex;
+    min-width: 0;
+    min-height: 62px;
+    justify-content: flex-start;
+    gap: 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0 12px;
+    border-bottom: 1px solid #e5ebf2;
+    background: #fff;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+#patient-detail-modal .patient-detail-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+#patient-detail-modal .patient-detail-tabs .tab-btn {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    min-height: 62px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+    transition: color .16s ease, background .16s ease;
+}
+
+#patient-detail-modal .patient-detail-tabs .tab-btn::after {
+    position: absolute;
+    right: 12px;
+    bottom: 0;
+    left: 12px;
+    height: 3px;
+    border-radius: 4px 4px 0 0;
+    background: transparent;
+    content: "";
+}
+
+#patient-detail-modal .patient-detail-tabs .tab-btn svg {
+    width: 15px;
+    height: 15px;
+    color: #8290a4;
+}
+
+#patient-detail-modal .patient-detail-tabs .tab-btn:hover {
+    background: #f7f9fc;
+    color: #243650;
+}
+
+#patient-detail-modal .patient-detail-tabs .tab-btn.active {
+    background: transparent;
+    color: #215fd0;
+}
+
+#patient-detail-modal .patient-detail-tabs .tab-btn.active::after {
+    background: #2f6fe4;
+}
+
+#patient-detail-modal .patient-detail-tabs .tab-btn.active svg {
+    color: #2f6fe4;
+}
+
+#patient-detail-modal .patient-detail-tabs .tab-btn:focus-visible,
+#patient-detail-modal .patient-detail-close:focus-visible,
+#patient-detail-modal .patient-detail-footer button:focus-visible {
+    outline: 3px solid rgba(59, 130, 246, .35);
+    outline-offset: -2px;
+}
+
+#patient-detail-modal .patient-detail-body {
+    position: relative;
+    display: block;
+    min-height: 0;
+    max-height: none !important;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 28px clamp(18px, 4vw, 48px) 36px;
+    background: #f5f8fc;
+    scrollbar-gutter: stable;
+}
+
+body:has(#patient-detail-modal:not(.hidden)) {
+    overflow: hidden;
+}
+
+#patient-detail-modal .pm-tab-panel[hidden] {
+    display: none !important;
+}
+
+#patient-detail-modal .pm-tab-panel.active {
+    width: min(100%, 1060px);
+    margin: 0 auto;
+    animation: patient-panel-in .18s ease-out both;
+}
+
+@keyframes patient-panel-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+#patient-detail-modal .pm-form-intro {
+    margin: 0 0 20px;
+    padding: 0 0 16px;
+    border-bottom: 1px solid #e1e8f0;
+}
+
+#patient-detail-modal .pm-form-intro h4 {
+    color: #17263d;
+    font-size: 21px;
+    letter-spacing: -.025em;
+}
+
+#patient-detail-modal .pm-form-intro p {
+    margin-top: 5px;
+    color: #68788d;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+#patient-detail-modal .pm-section,
+#patient-detail-modal .pm-info-grid,
+#patient-detail-modal [data-pm-panel="record"] .modal-grid-2,
+#patient-detail-modal [data-pm-panel="medical"] > .check-grid,
+#patient-detail-modal [data-pm-panel="psychiatric"] > .modal-grid-2,
+#patient-detail-modal .spiritual-group,
+#patient-detail-modal [data-pm-panel="interventions"] > .field-group {
+    padding: 18px;
+    border: 1px solid #e4eaf2;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(20, 42, 75, .035);
+}
+
+#patient-detail-modal .pm-info-grid {
+    gap: 16px;
+    padding: 18px 20px;
+    background: #fff;
+}
+
+#patient-detail-modal .pm-info-label {
+    color: #7a899d;
+    font-size: 10px;
+    letter-spacing: .08em;
+}
+
+#patient-detail-modal .pm-info-value {
+    color: #21334d;
+    font-size: 15px;
+}
+
+#patient-detail-modal .pm-section-label,
+#patient-detail-modal .pm-form-section-title {
+    color: #41536b;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .075em;
+    text-transform: uppercase;
+}
+
+#patient-detail-modal .pm-overview-complaint,
+#patient-detail-modal .pm-coach-assignment,
+#patient-detail-modal .pm-overview-actions {
+    margin-top: 14px;
+    padding: 18px 20px;
+    border: 1px solid #e4eaf2;
+    border-radius: 14px;
+    background: #fff;
+}
+
+#patient-detail-modal .pm-section-text {
+    min-height: 50px;
+    margin-top: 7px;
+    padding: 12px 14px;
+    border: 1px solid #e8edf3;
+    border-radius: 10px;
+    background: #f8fafc;
+    line-height: 1.55;
+}
+
+#patient-detail-modal .pm-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+#patient-detail-modal .pm-actions-row button,
+#patient-detail-modal .pm-coach-controls button,
+#patient-detail-modal .pm-tab-panel > div[style*="justify-content:flex-end"] button {
+    min-height: 40px;
+    border-radius: 9px;
+    font-weight: 650;
+}
+
+#patient-detail-modal .field-group {
+    min-width: 0;
+    margin-bottom: 13px;
+}
+
+#patient-detail-modal .field-label {
+    display: block;
+    margin-bottom: 6px;
+    color: #44566e;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+#patient-detail-modal .pm-tab-panel .field-input,
+#patient-detail-modal .pm-tab-panel .field-textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #dce4ee;
+    border-radius: 9px;
+    background: #fff;
+    color: #1e2d42;
+    font-size: 13px;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+#patient-detail-modal .pm-tab-panel .field-textarea {
+    min-height: 82px;
+    line-height: 1.55;
+}
+
+#patient-detail-modal .pm-tab-panel .field-input:focus,
+#patient-detail-modal .pm-tab-panel .field-textarea:focus {
+    border-color: #6a9aef;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+    outline: none;
+}
+
+#patient-detail-modal .check-grid {
+    gap: 9px;
+}
+
+#patient-detail-modal .check-item {
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #fff;
+    color: #465870;
+    line-height: 1.4;
+}
+
+#patient-detail-modal .check-item:has(input:checked) {
+    border-color: #a9c5f3;
+    background: #f0f6ff;
+    color: #234f91;
+}
+
+#patient-detail-modal .pm-form-section-title {
+    margin-top: 24px;
+    padding-bottom: 9px;
+    border-bottom-color: #e1e8f0;
+}
+
+#patient-detail-modal .pm-phq-table-wrap,
+#patient-detail-modal .pm-dietary-day,
+#patient-detail-modal .pm-dietary-overview,
+#patient-detail-modal .pm-substance-item,
+#patient-detail-modal .trauma-block {
+    overflow: hidden;
+    border-color: #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(20, 42, 75, .035);
+}
+
+#patient-detail-modal .pm-dietary-overview {
+    padding: 17px;
+    background: #fff;
+}
+
+#patient-detail-modal .pm-dietary-days {
+    gap: 14px;
+}
+
+#patient-detail-modal .pm-dietary-day > header {
+    padding: 13px 15px;
+    background: #f8fafc;
+}
+
+#patient-detail-modal .pm-dietary-meal {
+    padding: 12px 14px;
+}
+
+#patient-detail-modal .pm-phq-table thead th {
+    padding: 12px 10px;
+    background: #f3f6fa;
+}
+
+#patient-detail-modal .pm-phq-table tbody tr:nth-child(even) {
+    background: #fafbfd;
+}
+
+#patient-detail-modal .spiritual-group {
+    margin-bottom: 14px;
+}
+
+#patient-detail-modal .spiritual-group .pm-section-label {
+    margin-bottom: 12px !important;
+}
+
+#patient-detail-modal .patient-detail-footer {
+    min-height: 64px;
+    align-items: center;
+    padding: 10px 24px;
+    border-top: 1px solid #e5ebf2;
+    background: #fff;
+}
+
+#patient-detail-modal .patient-detail-footer .btn-outline {
+    min-width: 92px;
+    min-height: 38px;
+    border-radius: 9px;
+    font-weight: 650;
+}
+
+#patient-detail-modal .pm-loading-skeleton {
+    position: sticky;
+    top: 0;
+    min-height: 100%;
+    background: #f5f8fc;
+}
+
+#patient-detail-modal .modal-body:has(.pm-tab-panel.active[data-pm-panel="clinical_notes"]) .editor-container {
+    padding: 0;
+}
+
+#patient-detail-modal .patient-detail-body:has(.pm-tab-panel.active[data-pm-panel="clinical_notes"]) {
+    padding-top: 0;
+}
+
+#patient-detail-modal .modal-body:has(.pm-tab-panel.active[data-pm-panel="clinical_notes"]) .editor-shell {
+    overflow: visible;
+    border: 1px solid #e1e8f0;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(20, 42, 75, .045);
+}
+
+#patient-detail-modal .modal-body:has(.pm-tab-panel.active[data-pm-panel="clinical_notes"]) .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 12;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 9px 12px;
+    border-bottom: 1px solid #e8edf3;
+    border-radius: 13px 13px 0 0;
+    background: #fff;
+    box-shadow: 0 3px 8px rgba(20, 42, 75, .04);
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+#patient-detail-modal #editor {
+    margin: 0;
+    border: 0;
+    border-radius: 0 0 13px 13px;
+    background: #fff;
+}
+
+#patient-detail-modal #editor .tiptap {
+    min-height: 340px;
+    padding: 22px clamp(16px, 3vw, 30px);
+}
+
+#patient-detail-modal #editor .tiptap img {
+    max-height: 56vh;
+    object-fit: contain;
+    object-position: left top;
+}
+
+@media (max-width: 760px) {
+    #patient-detail-modal {
+        align-items: stretch;
+        padding: 0;
+    }
+
+    #patient-detail-modal .patient-detail-shell {
+        width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        border: 0;
+        border-radius: 0;
+    }
+
+    #patient-detail-modal .patient-detail-header {
+        min-height: 78px;
+        padding: 13px 16px;
+    }
+
+    #patient-detail-modal .patient-detail-tabs {
+        min-height: 56px;
+        padding: 0 10px;
+    }
+
+    #patient-detail-modal .patient-detail-tabs .tab-btn {
+        min-height: 56px;
+        padding: 0 11px;
+        font-size: 11px;
+    }
+
+    #patient-detail-modal .patient-detail-body {
+        padding: 18px 14px 28px;
+    }
+
+    #patient-detail-modal .pm-info-grid,
+    #patient-detail-modal [data-pm-panel="record"] .modal-grid-2,
+    #patient-detail-modal [data-pm-panel="psychiatric"] > .modal-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #patient-detail-modal .pm-section,
+    #patient-detail-modal .pm-info-grid,
+    #patient-detail-modal [data-pm-panel="record"] .modal-grid-2,
+    #patient-detail-modal [data-pm-panel="medical"] > .check-grid,
+    #patient-detail-modal [data-pm-panel="psychiatric"] > .modal-grid-2,
+    #patient-detail-modal .spiritual-group,
+    #patient-detail-modal [data-pm-panel="interventions"] > .field-group {
+        padding: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    #patient-detail-modal .patient-detail-header h3 {
+        max-width: 68vw;
+        font-size: 16px;
+    }
+
+    #patient-detail-modal .patient-modal-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+    }
+
+    #patient-detail-modal .patient-detail-tabs .tab-btn {
+        gap: 6px;
+    }
+
+    #patient-detail-modal .patient-detail-tabs .tab-btn svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    #patient-detail-modal .pm-info-grid,
+    #patient-detail-modal [data-pm-panel="record"] .modal-grid-2,
+    #patient-detail-modal [data-pm-panel="psychiatric"] > .modal-grid-2,
+    #patient-detail-modal [data-pm-panel="medical"] .check-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #patient-detail-modal .pm-coach-controls {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #patient-detail-modal .pm-tab-panel.active {
+        animation: none;
+    }
+}
+
+@media (max-width: 1100px) {
+    .lc-coach-table th:nth-child(3),
+    .lc-coach-table td:nth-child(3),
+    .lc-coach-table th:nth-child(4),
+    .lc-coach-table td:nth-child(4) {
+        display: none;
+    }
+
+    .lc-coach-table th:nth-child(1) { width: 45%; }
+    .lc-coach-table th:nth-child(2) { width: 35%; }
+    .lc-coach-table th:nth-child(5) { width: 20%; }
+    .lc-coach-table td:nth-child(2) { overflow-wrap: anywhere; }
 }
