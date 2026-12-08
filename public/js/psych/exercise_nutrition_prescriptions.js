@@ -386,8 +386,9 @@
 
         root.innerHTML = '<div class="en-prescription-layout"><main class="en-main">' +
             '<form class="en-sheet" aria-label="' + attr(definition.title) + ' form" novalidate>' + content +
-            '<div class="en-form-actions"><span class="en-save-status" aria-live="polite"></span><button type="button" class="en-action-button en-primary en-print-button"><i data-feather="printer"></i> Print preview</button><button type="button" class="en-action-button en-save-button"><i data-feather="bookmark"></i> Save</button></div></form></main><nav class=\"en-toc\" aria-label=\"Prescription sections\">' +
-            "<strong>Contents</strong>" + toc + "</nav></div>";
+            "</form></main><aside class=\"en-sidebar\"><nav class=\"en-toc\" aria-label=\"Prescription sections\"><strong>Contents</strong>" +
+            toc + '</nav><section class="en-action-card" aria-label="Prescription actions"><strong>Actions</strong>' +
+            '<div class="en-form-actions"><span class="en-save-status" aria-live="polite"></span><button type="button" class="en-action-button en-primary en-print-button"><i data-feather="printer"></i> Print preview</button><button type="button" class="en-action-button en-save-button"><i data-feather="bookmark"></i> Save</button></div></section></aside></div>';
         root.dataset.prescriptionId = selectedPrescription ? String(selectedPrescription.id) : "";
 
         var form = root.querySelector(".en-sheet");
@@ -714,9 +715,9 @@
                 return;
             }
 
-            var busyControls = Array.prototype.slice.call(form.querySelectorAll("input,textarea,button"));
+            var busyControls = Array.prototype.slice.call(root.querySelectorAll("input,textarea,button"));
             var isNewVersion = !!selectedPrescription;
-            var activeActionButton = form.querySelector(shouldPrint ? ".en-print-button" : ".en-save-button");
+            var activeActionButton = root.querySelector(shouldPrint ? ".en-print-button" : ".en-save-button");
             if (activeActionButton) {
                 activeActionButton.classList.add("mbea-action-loading");
                 activeActionButton.setAttribute("aria-busy", "true");
