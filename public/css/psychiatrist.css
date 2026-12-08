@@ -9094,68 +9094,21 @@ a.psych-page-btn:hover {
     border-color:#252e46;
     background:#252e46;
 }
-#subtab-exercise .en-form-actions,
-#subtab-nutrition .en-form-actions {
+#subtab-exercise .en-sidebar,
+#subtab-nutrition .en-sidebar {
+    position:sticky;
+    top:calc(var(--topbar-h) + 12px);
     display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:10px;
-    margin:10px -24px -18px;
-    padding:16px 24px;
-    border-top:1px solid #e8edf3;
-    background:#fff;
-}
-#subtab-exercise .en-form-actions .en-save-status,
-#subtab-nutrition .en-form-actions .en-save-status {
-    grid-column:1 / -1;
-    min-height:0;
-}
-#subtab-exercise .en-form-actions .en-save-status:empty,
-#subtab-nutrition .en-form-actions .en-save-status:empty {
-    display:none;
-}
-#subtab-exercise .en-form-actions .en-action-button,
-#subtab-nutrition .en-form-actions .en-action-button {
-    display:flex;
-    min-width:0;
-    min-height:44px;
-    align-items:center;
-    justify-content:center;
-    gap:8px;
-    margin:0;
-    padding:10px 12px;
-    border-radius:9px;
-    font-weight:600;
-}
-#subtab-exercise .en-form-actions .en-action-button svg,
-#subtab-nutrition .en-form-actions .en-action-button svg {
-    width:15px;
-    height:15px;
-}
-#subtab-exercise .en-form-actions .en-print-button,
-#subtab-nutrition .en-form-actions .en-print-button {
-    border-color:#171d30;
-    background:#171d30;
-    color:#fff;
-}
-#subtab-exercise .en-form-actions .en-print-button:hover,
-#subtab-nutrition .en-form-actions .en-print-button:hover {
-    border-color:#252e46;
-    background:#252e46;
-}
-#subtab-exercise .en-form-actions .en-save-button,
-#subtab-nutrition .en-form-actions .en-save-button {
-    border:1px dashed #cbd8e8;
-    background:#fff;
-    color:#52657e;
-}
-#subtab-exercise .en-form-actions .en-save-button:hover,
-#subtab-nutrition .en-form-actions .en-save-button:hover {
-    border-color:#93b4e8;
-    background:#f5f8ff;
-    color:var(--blue-700);
+    gap:12px;
+    align-self:start;
+    max-height:calc(100vh - var(--topbar-h) - 36px);
+    overflow-y:auto;
 }
 #subtab-exercise .en-toc,
 #subtab-nutrition .en-toc {
+    position:static;
+    max-height:none;
+    overflow:visible;
     padding:14px;
     border:1px solid #e3eaf2;
     border-radius:12px;
@@ -9180,16 +9133,94 @@ a.psych-page-btn:hover {
     background:#f1f6ff;
     color:var(--blue-700);
 }
+#subtab-exercise .en-action-card,
+#subtab-nutrition .en-action-card {
+    padding:14px;
+    border:1px solid #e3eaf2;
+    border-radius:12px;
+    background:#fff;
+    box-shadow:0 2px 8px rgba(15,23,42,.04);
+}
+#subtab-exercise .en-action-card > strong,
+#subtab-nutrition .en-action-card > strong {
+    display:block;
+    padding-bottom:10px;
+    border-bottom:1px solid #edf1f5;
+    color:#334155;
+    font-size:13px;
+    font-weight:500;
+}
+#subtab-exercise .en-action-card .en-form-actions,
+#subtab-nutrition .en-action-card .en-form-actions {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+    margin-top:12px;
+}
+#subtab-exercise .en-action-card .en-save-status,
+#subtab-nutrition .en-action-card .en-save-status {
+    grid-column:1 / -1;
+    min-height:0;
+}
+#subtab-exercise .en-action-card .en-save-status:empty,
+#subtab-nutrition .en-action-card .en-save-status:empty {
+    display:none;
+}
+#subtab-exercise .en-action-card .en-action-button,
+#subtab-nutrition .en-action-card .en-action-button {
+    display:flex;
+    min-width:0;
+    min-height:44px;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    margin:0;
+    padding:10px 12px;
+    border-radius:9px;
+    font-weight:600;
+}
+#subtab-exercise .en-action-card .en-action-button svg,
+#subtab-nutrition .en-action-card .en-action-button svg {
+    width:15px;
+    height:15px;
+}
+#subtab-exercise .en-action-card .en-print-button,
+#subtab-nutrition .en-action-card .en-print-button {
+    border-color:#171d30;
+    background:#171d30;
+    color:#fff;
+}
+#subtab-exercise .en-action-card .en-print-button:hover,
+#subtab-nutrition .en-action-card .en-print-button:hover {
+    border-color:#252e46;
+    background:#252e46;
+}
+#subtab-exercise .en-action-card .en-save-button,
+#subtab-nutrition .en-action-card .en-save-button {
+    border:1px dashed #cbd8e8;
+    background:#fff;
+    color:#52657e;
+}
+#subtab-exercise .en-action-card .en-save-button:hover,
+#subtab-nutrition .en-action-card .en-save-button:hover {
+    border-color:#93b4e8;
+    background:#f5f8ff;
+    color:var(--blue-700);
+}
 @media(max-width:760px) {
-    #subtab-exercise .en-form-actions,
-    #subtab-nutrition .en-form-actions {
-        margin-right:-20px;
-        margin-left:-20px;
-        padding-right:20px;
-        padding-left:20px;
+    #subtab-exercise .en-sidebar,
+    #subtab-nutrition .en-sidebar {
+        position:static;
+        order:-1;
+        max-height:none;
+        overflow:visible;
     }
     #subtab-exercise .en-toc,
     #subtab-nutrition .en-toc {
+        position:static;
+        top:auto;
+        z-index:auto;
+        order:0;
         padding:8px 0 10px;
         border:0;
         border-bottom:1px solid #e3eaf2;
@@ -9209,17 +9240,14 @@ a.psych-page-btn:hover {
         background:#fff;
         white-space:nowrap;
     }
+    #subtab-exercise .en-action-card .en-form-actions,
+    #subtab-nutrition .en-action-card .en-form-actions {
+        grid-template-columns:repeat(2,minmax(120px,1fr));
+    }
 }
 @media(max-width:520px) {
-    #subtab-exercise .en-form-actions,
-    #subtab-nutrition .en-form-actions {
-        gap:8px;
-        margin-right:-14px;
-        margin-left:-14px;
-        padding:13px 14px;
-    }
-    #subtab-exercise .en-form-actions .en-action-button,
-    #subtab-nutrition .en-form-actions .en-action-button {
+    #subtab-exercise .en-action-card .en-action-button,
+    #subtab-nutrition .en-action-card .en-action-button {
         padding-right:6px;
         padding-left:6px;
         font-size:12px;
@@ -9239,21 +9267,21 @@ a.psych-page-btn:hover {
     grid-template-columns:minmax(0,1fr) clamp(210px,20cqw,260px);
     gap:16px;
     margin:0;
-    padding:18px 0;
+    padding:0 0 18px;
 }
 
 @media(max-width:760px) {
     #subtab-exercise .en-prescription-layout,
     #subtab-nutrition .en-prescription-layout {
         grid-template-columns:minmax(0,1fr);
-        padding:14px 0 0;
+        padding:0;
     }
 }
 
 @media(max-width:520px) {
     #subtab-exercise .en-prescription-layout,
     #subtab-nutrition .en-prescription-layout {
-        padding:10px 0 0;
+        padding:0;
     }
 }
 
