@@ -9135,21 +9135,21 @@ a.psych-page-btn:hover {
     grid-template-columns:minmax(0,1fr) clamp(210px,20cqw,260px);
     gap:16px;
     margin:0;
-    padding:18px 0;
+    padding:0 0 18px;
 }
 
 @media(max-width:760px) {
     #subtab-exercise .en-prescription-layout,
     #subtab-nutrition .en-prescription-layout {
         grid-template-columns:minmax(0,1fr);
-        padding:14px 0 0;
+        padding:0;
     }
 }
 
 @media(max-width:520px) {
     #subtab-exercise .en-prescription-layout,
     #subtab-nutrition .en-prescription-layout {
-        padding:10px 0 0;
+        padding:0;
     }
 }
 
